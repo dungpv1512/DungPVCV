@@ -1,0 +1,45 @@
+<!doctype html>
+<html class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Critical style: anything painted before the stylesheet applies is the dark page background. -->
+    <style>html{background:#05050c;color-scheme:dark}</style>
+    <!--
+      Render-blocking stylesheet, in dev and build (fonts are @imported inside it).
+      Never import CSS from TypeScript: the dev server would inject it from JavaScript and the
+      pre-rendered page would flash unstyled (openspec/specs/accessibility-seo → "Styled first paint").
+    -->
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <!--
+      Everything between the placeholders below is generated from src/data/cv.ts
+      by the "cv-prerender" plugin in vite.config.ts. Edit the data, not this file.
+      index.html (Vietnamese, /) and en/index.html (English, /en/) must stay identical:
+      the language is chosen from the file path (src/data/i18n.ts → langFromPath).
+    -->
+    <!--app-head-->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Progressive-enhancement flags, set before first paint
+      // (openspec/specs/accessibility-seo → "Motion preferences").
+      (function () {
+        var root = document.documentElement;
+        root.classList.remove('no-js');
+        root.classList.add('js');
+        // Motion is on by default for everyone; only the visitor's own choice
+        // (header Motion toggle, stored as cv:motion) turns it off.
+        var reduce = false;
+        try { reduce = localStorage.getItem('cv:motion') === 'off'; } catch (e) {}
+        root.classList.add(reduce ? 'reduced-motion' : 'motion');
+        try {
+          var skip = /[?&]noboot\b/.test(location.search);
+          if (!reduce && !skip && !sessionStorage.getItem('cv:booted')) root.classList.add('booting');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!--app-body-->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { formatSpan } from '../../data/derive';
 import type { Honor } from '../../data/types';
 import type { RenderContext } from '../context';
 import { sectionIntro, sectionOpen } from '../context';
@@ -37,7 +38,7 @@ export function renderHonors(ctx: RenderContext): string {
             <div class="edu-card__head">
               <span class="edu-card__icon">${icon('cap')}</span>
               <div>
-                <p class="edu-card__label">${esc(ui.education)} · <span class="edu-card__period">${esc(e.period)}</span></p>
+                <p class="edu-card__label">${esc(ui.education)} · <span class="edu-card__period">${esc(formatSpan(e.period, ui.present, ctx.lang))}</span></p>
                 <h3 class="edu-card__school">${esc(e.school)}</h3>
                 <p class="edu-card__field">${esc(e.field)}</p>
               </div>

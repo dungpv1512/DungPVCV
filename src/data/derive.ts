@@ -3,7 +3,7 @@
  * Pure functions: used at build time by the renderers and in the browser by src/ui/liveDates.ts.
  * Spec: openspec/specs/cv-content → "Derived values are computed from the data".
  */
-import type { Cv, Experience, YearMonth } from './types';
+import type { Cv, Experience, Lang, PeriodPoint, Span, YearMonth } from './types';
 
 export interface Ym {
   year: number;
@@ -44,12 +44,37 @@ export function monthsInclusive(from: Ym, to: Ym): number {
   return Math.max(0, monthIndex(to) - monthIndex(from) + 1);
 }
 
-export function formatYm(ym: Ym): string {
-  return `${MONTHS[ym.month - 1]} ${ym.year}`;
+/** English "Apr 2024", Vietnamese "04/2024". */
+export function formatYm(ym: Ym, lang: Lang = 'en'): string {
+  return lang === 'vi' ? `${String(ym.month).padStart(2, '0')}/${ym.year}` : `${MONTHS[ym.month - 1]} ${ym.year}`;
 }
 
-export function formatPeriod(start: YearMonth, end: YearMonth | undefined, presentLabel: string): string {
-  return `${formatYm(parseYm(start))} – ${end ? formatYm(parseYm(end)) : presentLabel}`;
+export function formatPeriod(
+  start: YearMonth,
+  end: YearMonth | undefined,
+  presentLabel: string,
+  lang: Lang = 'en',
+): string {
+  return `${formatYm(parseYm(start), lang)} – ${end ? formatYm(parseYm(end), lang) : presentLabel}`;
+}
+
+const POINT_PATTERN = /^\d{4}(-(0[1-9]|1[0-2]))?$|^present$/;
+
+/** `"2021"`, `"2025-11"` or `"present"`. */
+export function isPeriodPoint(value: string): boolean {
+  return POINT_PATTERN.test(value);
+}
+
+export function formatPoint(point: PeriodPoint, presentLabel: string, lang: Lang = 'en'): string {
+  if (point === 'present') return presentLabel;
+  if (/^\d{4}$/.test(point)) return point;
+  return formatYm(parseYm(point), lang);
+}
+
+/** `{ start: '2023', end: '2025-11' }` → "2023 – Nov 2025" (en) / "2023 – 11/2025" (vi). */
+export function formatSpan(span: Span, presentLabel: string, lang: Lang = 'en'): string {
+  const start = formatPoint(span.start, presentLabel, lang);
+  return span.end ? `${start} – ${formatPoint(span.end, presentLabel, lang)}` : start;
 }
 
 export function formatDuration(months: number, labels: DurationLabels): string {

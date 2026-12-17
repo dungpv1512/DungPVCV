@@ -2,7 +2,8 @@
  * Page assembly. Pure functions (no DOM): run at build time by vite.config.ts.
  * Section order comes from src/scene/sections.ts.
  */
-import type { Cv } from '../data/types';
+import { DEFAULT_LANG } from '../data/i18n';
+import type { Cv, Lang } from '../data/types';
 import type { SectionId } from '../scene/sections';
 import { SCENE_SECTIONS } from '../scene/sections';
 import { createContext, type RenderContext } from './context';
@@ -36,8 +37,9 @@ const SECTION_RENDERERS: Record<SectionId, (ctx: RenderContext) => string> = {
   contact: renderContact,
 };
 
-export function renderPage(cv: Cv, now: Date = new Date()): string {
-  const ctx = createContext(cv, now);
+/** Body of the page for `lang`; `cv` must already be resolved to that language (see resolveCv). */
+export function renderPage(cv: Cv, now: Date = new Date(), lang: Lang = DEFAULT_LANG): string {
+  const ctx = createContext(cv, now, lang);
   return [
     renderSkipLink(ctx),
     renderBoot(ctx),

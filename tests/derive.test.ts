@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { cv } from '../src/data/cv';
+import { cv as source } from '../src/data/cv';
+import { resolveCv } from '../src/data/i18n';
 import {
   computeStats,
   fill,
   formatDuration,
   formatPeriod,
+  formatSpan,
+  formatYm,
+  isPeriodPoint,
   monthsInclusive,
   parseYm,
   roleMonths,
@@ -15,6 +19,7 @@ import {
 
 const LABELS = { year: 'yr', years: 'yrs', month: 'mo', months: 'mos' };
 const NOW = new Date(2026, 11, 17); // 17 Dec 2026
+const cv = resolveCv(source, 'en');
 
 describe('month helpers', () => {
   it('parses YYYY-MM and rejects anything else', () => {
@@ -82,5 +87,27 @@ describe('small helpers', () => {
   it('matches project stacks case-insensitively by substring', () => {
     expect(stackMatches(['Angular 20', 'Redis'], 'angular')).toBe(true);
     expect(stackMatches(['.NET Core'], 'Three.js')).toBe(false);
+  });
+});
+
+describe('localized formatting', () => {
+  it('formats months per language', () => {
+    expect(formatYm(parseYm('2024-04'), 'en')).toBe('Apr 2024');
+    expect(formatYm(parseYm('2024-04'), 'vi')).toBe('04/2024');
+    expect(formatPeriod('2024-04', undefined, 'nay', 'vi')).toBe('04/2024 – nay');
+    expect(formatPeriod('2020-10', '2024-04', 'nay', 'vi')).toBe('10/2020 – 04/2024');
+  });
+
+  it('formats structured spans of years and months', () => {
+    expect(formatSpan({ start: '2024', end: '2026' }, 'Present', 'en')).toBe('2024 – 2026');
+    expect(formatSpan({ start: '2025' }, 'Present', 'en')).toBe('2025');
+    expect(formatSpan({ start: '2025-12', end: 'present' }, 'Present', 'en')).toBe('Dec 2025 – Present');
+    expect(formatSpan({ start: '2025-12', end: 'present' }, 'nay', 'vi')).toBe('12/2025 – nay');
+    expect(formatSpan({ start: '2023', end: '2025-11' }, 'nay', 'vi')).toBe('2023 – 11/2025');
+  });
+
+  it('validates period points', () => {
+    for (const ok of ['2021', '2025-11', 'present']) expect(isPeriodPoint(ok), ok).toBe(true);
+    for (const bad of ['21', '2025-13', 'Nov 2025', 'now']) expect(isPeriodPoint(bad), bad).toBe(false);
   });
 });

@@ -3,7 +3,6 @@
 ## Purpose
 Define the structure of the single-page portfolio: section order and deep links, what each section presents, navigation and reading progress, responsive layout and footer.
 Implemented in `src/render/*`, `src/ui/nav.ts` and `src/styles/*`.
-
 ## Requirements
 ### Requirement: Section structure and deep links
 The page SHALL be a single page with these sections in order, each a `<section>` with a stable `id` and a heading: `hero`, `about`, `skills`, `experience`, `projects`, `honors`, `contact`. Every section except the hero SHALL start with an intro block (numbered kicker, title, lead) whose text comes from the data.
@@ -16,8 +15,8 @@ The page SHALL be a single page with these sections in order, each a `<section>`
 The hero SHALL show the name as the page's only `h1`, the headline (role and focus), a rotating tagline built from CV phrases, the current role and company, the location, and three calls to action: view projects, download CV and contact.
 
 #### Scenario: First screen
-- **WHEN** the page finishes loading on a 1440×900 viewport
-- **THEN** the name, headline, current role "Fullstack Developer & DevOps @ iDAS", location and the three calls to action are visible without scrolling
+- **WHEN** the page of either language finishes loading on a 1440×900 viewport
+- **THEN** the name, headline, current role and company (iDAS), location and the three calls to action are visible without scrolling
 
 ### Requirement: About section
 The About section SHALL show the professional summary, four computed stats (years of experience, projects, technologies, honors) and an `Engineer.cs` code card. The code card is a syntax-highlighted C# record generated from the data (name, role, location, current company, years of experience, highlighted stack).
@@ -55,11 +54,15 @@ The Education & Honors section SHALL show the education entry (school, field, pe
 - **THEN** it is shown as one award card listing both years
 
 ### Requirement: Contact section
-The Contact section SHALL offer email (`mailto:` link plus a copy-to-clipboard button), phone (`tel:` link), location and a CV download.
+The Contact section SHALL offer email (`mailto:` link plus a copy-to-clipboard button), phone (`tel:` link), location, one card per public profile link from the data (such as LinkedIn, opening in a new tab with `rel="noopener noreferrer"`) and a CV download. The hero SHALL also list the profile links.
 
 #### Scenario: Copy email
 - **WHEN** a visitor activates the copy button next to the email
 - **THEN** the email address is written to the clipboard and a "Copied" confirmation is shown and announced to assistive technology
+
+#### Scenario: LinkedIn profile
+- **WHEN** a visitor activates the LinkedIn card in the Contact section
+- **THEN** `https://www.linkedin.com/in/dungpv1512` opens in a new tab
 
 ### Requirement: Navigation and progress
 The page SHALL have a fixed header with the brand, links to every section after the hero, and a download-CV button; the link for the section in view SHALL be marked as current; a scroll-progress bar SHALL reflect reading progress. Below 1100px wide the links SHALL collapse into a menu toggled by a button that exposes `aria-expanded` and closes on link activation and on Escape.

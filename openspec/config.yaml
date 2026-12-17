@@ -3,8 +3,11 @@ schema: spec-driven
 # Project context — shown to the AI assistant whenever it creates an OpenSpec artifact.
 context: |
   Project: personal CV / portfolio web app for Pham Van Dung (C# / .NET Developer, Backend & Fullstack Engineering).
-  Source document: Pham_Van_Dung_CSharp_DotNet_CV.pdf (repo root; a copy is served from public/ for download).
-  Audience: recruiters, hiring managers and engineers. Site content language: English (same as the CV).
+  Source documents (repo root; copies are served from public/ for download):
+    Pham_Van_Dung_CSharp_DotNet_CV_VN.pdf (Vietnamese) and Pham_Van_Dung_CSharp_DotNet_CV.pdf (English).
+  Audience: recruiters, hiring managers and engineers.
+  Languages: Vietnamese (default, page /) and English (page /en/). Each page is pre-rendered in its language; a VI | EN
+  switcher links them, and the CV download follows the page language.
 
   Tech stack:
     - Vite 6 + TypeScript (strict), no UI framework. Node >= 20.11 (Vite 7+ would need Node >= 20.19).
@@ -13,10 +16,12 @@ context: |
     - Vitest for unit tests of pure logic (data helpers, rendering, shape generators).
 
   Architecture (where things live):
-    - src/data/cv.ts       → SINGLE SOURCE OF TRUTH for all CV content, typed by src/data/types.ts.
+    - src/data/cv.ts       → SINGLE SOURCE OF TRUTH for all CV content in both languages, typed by src/data/types.ts:
+                             translatable text is a { vi, en } pair; src/data/i18n.ts resolves one language.
     - src/data/derive.ts   → values computed from the data (years of experience, durations, counts).
     - src/render/*         → pure functions (data → HTML string). The Vite plugin in vite.config.ts uses them to
-                             pre-render the whole page + <head> meta/JSON-LD into index.html at dev and build time.
+                             pre-render the whole page + <head> meta/JSON-LD into index.html (vi) and en/index.html
+                             (en) at dev and build time; src/render/document.ts combines shell + language.
                              The client re-renders only if the pre-rendered markup is missing.
     - src/scene/*          → Three.js particle scene: shape generators (shapes.ts), per-section scene config
                              (sections.ts), shaders (shaders.ts), renderer/loop/adaptive quality (ParticleScene.ts).
@@ -25,7 +30,9 @@ context: |
 
   Conventions:
     - Content changes go to src/data/cv.ts only; never hard-code CV text in render or UI code.
-    - Every motion effect must respect prefers-reduced-motion.
+    - Every user-visible string exists in Vietnamese and English ({ vi, en } pair); Vietnamese is the default.
+    - Every motion effect respects the motion mode (html.motion / html.reduced-motion in CSS, isMotion() in JS);
+      motion is on by default and the header Motion toggle switches it off.
     - The page must stay fully readable without WebGL and without JavaScript.
     - Keep three as the only runtime dependency unless a change explicitly justifies another.
     - Commands: npm run dev | npm test | npm run build (type-check + build) | npm run preview.
@@ -39,4 +46,4 @@ rules:
   design:
     - When the change touches the 3D scene, state its performance impact and the reduced-motion / no-WebGL behaviour.
   tasks:
-    - Finish every change with verification tasks - npm test, npm run build, and a visual check at desktop (1440px) and mobile (390px) widths.
+    - Finish every change with verification tasks - npm test, npm run build, and a visual check of both languages (/ and /en/) at desktop (1440px) and mobile (390px) widths.

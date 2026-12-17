@@ -52,8 +52,19 @@
   width: 0.26em;
 }
 
-/* Each letter clips its own slice of one continuous gradient. */
+/* Vietnamese capitals carry diacritics: in Space Grotesk a dot below (Ạ) reaches 0.215em under the
+   baseline and a tilde or breve (Ũ, Ă) 0.893em above it, so the gap between the two lines is
+   line-height − 1.108em. 1.16 keeps ~0.05em clear and the dot no longer reads as part of the line
+   below. */
+:lang(vi) .hero__name {
+  line-height: 1.16;
+}
+
+/* Each letter clips its own slice of one continuous gradient. The vertical padding (cancelled by
+   the negative margin) extends the painted area so diacritics above/below keep their gradient. */
 .hero__line--accent .ch {
+  padding-block: 0.16em;
+  margin-block: -0.16em;
   background-image: var(--grad-name);
   background-size: calc(var(--n) * 100%) 100%;
   background-position: calc(var(--k) / max(var(--n) - 1, 1) * 100%) 0;
@@ -1116,11 +1127,27 @@
   color: var(--text-dim);
 }
 
+/* Odd number of cards: the email card spans the full row to keep the grid balanced. */
+.contact-card--wide {
+  grid-column: 1 / -1;
+}
+
 .contact-card--email {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
+}
+
+/* When the address and the copy button do not fit on one row (narrow phones, the longer "Sao chép"
+   label) the button moves under the address; the address itself breaks only as a last resort. */
+.contact-card--email .contact-card__link {
+  flex: 1 1 auto;
+}
+
+.contact-card--email .contact-card__value {
+  overflow-wrap: break-word;
 }
 
 .contact-card__link {

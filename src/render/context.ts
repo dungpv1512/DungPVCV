@@ -1,16 +1,26 @@
-import type { ContentSectionId, Cv } from '../data/types';
+import type { ContentSectionId, Cv, Lang } from '../data/types';
 import { computeStats, type CvStats } from '../data/derive';
+import { DEFAULT_LANG, rootOf } from '../data/i18n';
 import { SCENE_SECTIONS, type SectionId } from '../scene/sections';
 import { emphasis, esc, pad2 } from './html';
 
 export interface RenderContext {
+  /** The CV already resolved to `lang`. */
   cv: Cv;
   now: Date;
   stats: CvStats;
+  lang: Lang;
+  /** Relative path from this page to the site root: `''` (vi, at `/`) or `'../'` (en, at `/en/`). */
+  root: string;
 }
 
-export function createContext(cv: Cv, now: Date): RenderContext {
-  return { cv, now, stats: computeStats(cv, now) };
+export function createContext(cv: Cv, now: Date, lang: Lang = DEFAULT_LANG): RenderContext {
+  return { cv, now, stats: computeStats(cv, now), lang, root: rootOf(lang) };
+}
+
+/** URL of a file at the site root (e.g. a CV PDF), relative to the current page. */
+export function fromRoot(ctx: RenderContext, path: string): string {
+  return `${ctx.root}${path}`;
 }
 
 /** Section number ("01"…) and the side where its particle shape sits. */

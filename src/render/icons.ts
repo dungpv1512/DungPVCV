@@ -27,6 +27,7 @@ const PATHS = {
   sparkles: '<path d="M12 3.5 13.7 8l4.8 1.6-4.8 1.6L12 15.8l-1.7-4.6L5.5 9.6 10.3 8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
   briefcase: '<rect x="3.5" y="7" width="17" height="13" rx="2.2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3.5 12.5h17"/>',
+  linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.2"/><path d="M8 10.5V16.5M8 7.6v.01M11.5 16.5v-6M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2 1 2.2 2.6v3.5"/>',
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -34,6 +35,11 @@ export type IconName = keyof typeof PATHS;
 /** width/height are only a fallback when CSS is missing; `.icon` sets the real size. */
 export function icon(name: IconName, className = 'icon'): string {
   return `<svg class="${className}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PATHS[name]}</svg>`;
+}
+
+/** Icon for a public profile link (LinkedIn gets its own mark). */
+export function profileIcon(href: string, className = 'icon'): string {
+  return icon(/linkedin\.com/i.test(href) ? 'linkedin' : 'link', className);
 }
 
 /** Icon used for each skill group id (falls back to `code`). */

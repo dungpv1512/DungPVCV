@@ -1,8 +1,9 @@
 /** Page chrome: skip link, boot overlay, backdrop, header + mobile menu, HUD, footer, runtime data. */
 import { fill } from '../data/derive';
+import { LANG_META, LANGS, linkBetween } from '../data/i18n';
 import { SCENE_SECTIONS } from '../scene/sections';
 import type { ContentSectionId } from '../data/types';
-import type { RenderContext } from './context';
+import { fromRoot, type RenderContext } from './context';
 import { each, esc, pad2 } from './html';
 import { icon } from './icons';
 
@@ -26,7 +27,7 @@ export function renderBackdrop(): string {
 
 /** Terminal-styled boot overlay; only visible while <html> has the `booting` class. */
 export function renderBoot({ cv, stats }: RenderContext): string {
-  const project = `${cv.person.name.replace(/\s+/g, '')}.Portfolio`;
+  const project = `${cv.person.asciiName.replace(/\s+/g, '')}.Portfolio`;
   const values = {
     project,
     skillGroups: stats.skillGroups,
@@ -62,8 +63,23 @@ function navLinks(ctx: RenderContext, className: string): string {
   });
 }
 
+/**
+ * VI | EN switcher: plain links between the two pages (works without JavaScript).
+ * src/ui/nav.ts appends the section in view to both hrefs. Spec: openspec/specs/i18n.
+ */
+export function renderLangSwitch(ctx: RenderContext): string {
+  const links = LANGS.map((lang) => {
+    const href = linkBetween(ctx.lang, lang);
+    const meta = LANG_META[lang];
+    const current = lang === ctx.lang ? ' aria-current="page"' : '';
+    return `<a class="lang-switch__link" href="${href}" data-lang-link data-href-base="${href}" hreflang="${lang}" lang="${lang}" aria-label="${esc(meta.name)} (${meta.short})"${current}>${meta.short}</a>`;
+  }).join('');
+  return `<nav class="lang-switch" aria-label="${esc(ctx.cv.ui.language)}">${links}</nav>`;
+}
+
 export function renderHeader(ctx: RenderContext): string {
   const { cv } = ctx;
+  const cvHref = esc(fromRoot(ctx, cv.cvFile.href));
   return `
   <header class="site-header" data-header>
     <div class="container site-header__inner">
@@ -74,11 +90,12 @@ export function renderHeader(ctx: RenderContext): string {
       <nav class="site-nav" aria-label="${esc(cv.ui.sectionsNav)}">
         <ul class="site-nav__list">${navLinks(ctx, 'site-nav__link')}</ul>
       </nav>
+      ${renderLangSwitch(ctx)}
       <button class="motion-toggle" type="button" aria-pressed="true" data-motion-toggle data-title-on="${esc(cv.ui.motionTurnOff)}" data-title-off="${esc(cv.ui.motionTurnOn)}" title="${esc(cv.ui.motionTurnOff)}">
         <span class="motion-toggle__switch" aria-hidden="true"><span></span></span>
         <span class="motion-toggle__label">${esc(cv.ui.motion)}</span>
       </button>
-      <a class="btn btn--glass btn--sm site-header__cta" href="${esc(cv.cvFile.href)}" download>${icon('download')}<span>${esc(cv.ui.downloadCv)}</span></a>
+      <a class="btn btn--glass btn--sm site-header__cta" href="${cvHref}" download>${icon('download')}<span>${esc(cv.ui.downloadCv)}</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle data-label-open="${esc(cv.ui.openMenu)}" data-label-close="${esc(cv.ui.closeMenu)}">
         <span class="sr-only" data-menu-label>${esc(cv.ui.openMenu)}</span>
         <span class="menu-toggle__icon menu-toggle__icon--open">${icon('menu')}</span>
@@ -92,7 +109,7 @@ export function renderHeader(ctx: RenderContext): string {
     <nav aria-label="${esc(cv.ui.sectionsNav)}">
       <ul class="mobile-menu__list">${navLinks(ctx, 'mobile-menu__link')}</ul>
     </nav>
-    <a class="btn btn--primary" href="${esc(cv.cvFile.href)}" download>${icon('download')}<span>${esc(cv.ui.downloadCv)}</span></a>
+    <a class="btn btn--primary" href="${cvHref}" download>${icon('download')}<span>${esc(cv.ui.downloadCv)}</span></a>
   </div>`;
 }
 

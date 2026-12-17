@@ -1,13 +1,17 @@
 import { currentRole } from '../../data/derive';
 import type { RenderContext } from '../context';
-import { sectionMeta } from '../context';
+import { fromRoot, sectionMeta } from '../context';
 import { each, esc, join } from '../html';
-import { icon } from '../icons';
+import { icon, profileIcon } from '../icons';
 
-/** "Pham Van Dung" → ["Pham Van", "Dung"] (given name last, as in Vietnamese order). */
+/**
+ * "Phạm Văn Dũng" → ["Phạm Văn", "Dũng"] (given name last, as in Vietnamese order).
+ * NFC keeps every accented letter a single code point, so letters never split from their diacritics.
+ */
 function splitName(name: string): [string, string] {
-  const i = name.lastIndexOf(' ');
-  return i > 0 ? [name.slice(0, i), name.slice(i + 1)] : [name, ''];
+  const nfc = name.normalize('NFC');
+  const i = nfc.lastIndexOf(' ');
+  return i > 0 ? [nfc.slice(0, i), nfc.slice(i + 1)] : [nfc, ''];
 }
 
 /**
@@ -40,7 +44,7 @@ export function renderHero(ctx: RenderContext): string {
         <h1 class="hero__name" id="hero-title">
           <span class="sr-only">${esc(cv.person.name)}</span>
           <span class="hero__line" aria-hidden="true" style="--n:${[...first].length}">${letters(first, 0)}</span>
-          ${last ? `<span class="hero__line hero__line--accent" aria-hidden="true" style="--n:${[...last].length}">${letters(last, first.length + 1)}</span>` : ''}
+          ${last ? `<span class="hero__line hero__line--accent" aria-hidden="true" style="--n:${[...last].length}">${letters(last, [...first].length + 1)}</span>` : ''}
         </h1>
         <p class="hero__role"><strong>${esc(cv.person.role)}</strong><span class="hero__role-sep" aria-hidden="true">/</span><span>${esc(cv.person.focus)}</span></p>
         <p class="hero__tagline">
@@ -49,7 +53,7 @@ export function renderHero(ctx: RenderContext): string {
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="#projects"><span>${esc(cv.ui.viewProjects)}</span>${icon('arrowRight')}</a>
-          <a class="btn btn--glass" href="${esc(cv.cvFile.href)}" download>${icon('download')}<span>${esc(cv.ui.downloadCv)}</span></a>
+          <a class="btn btn--glass" href="${esc(fromRoot(ctx, cv.cvFile.href))}" download>${icon('download')}<span>${esc(cv.ui.downloadCv)}</span></a>
           <a class="btn btn--ghost" href="#contact"><span>${esc(cv.ui.getInTouch)}</span></a>
         </div>
         <ul class="hero__meta">
@@ -57,7 +61,7 @@ export function renderHero(ctx: RenderContext): string {
           <li class="hero__meta-item">${icon('pin')}<span>${esc(location.city)}, ${esc(location.country)}${location.coordinates ? ` <span class="hero__coords">${esc(location.coordinates)}</span>` : ''}</span></li>
           ${join([
             cv.person.links.length > 0 &&
-              `<li class="hero__meta-item hero__links">${each(cv.person.links, (l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${icon('link')}<span>${esc(l.label)}</span></a>`)}</li>`,
+              `<li class="hero__meta-item hero__links">${each(cv.person.links, (l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${profileIcon(l.href)}<span>${esc(l.label)}</span></a>`)}</li>`,
           ])}
         </ul>
       </div>

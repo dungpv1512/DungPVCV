@@ -1,7 +1,11 @@
 # Pham Van Dung — 3D CV Portfolio
 
-Web CV cá nhân (single page) dựng từ `Pham_Van_Dung_CSharp_DotNet_CV.pdf`:
+Web CV cá nhân (single page, **song ngữ**) dựng từ hai bản CV PDF:
 **Vite 6 + TypeScript + Three.js**, cảnh hạt 3D đổi hình theo từng section, nội dung pre-render sẵn trong HTML (SEO, không cần JS vẫn đọc được), và được quản lý bằng **OpenSpec** để sau này đọc và cập nhật tiếp.
+
+- **Tiếng Việt (mặc định)** ở `/`, tải CV `Pham_Van_Dung_CSharp_DotNet_CV_VN.pdf`.
+- **Tiếng Anh** ở `/en/`, tải CV `Pham_Van_Dung_CSharp_DotNet_CV.pdf`.
+- Nút **VI | EN** trên header chuyển qua lại giữa hai trang và giữ nguyên section đang xem.
 
 | Section | Hình 3D | Hiệu ứng nổi bật |
 | --- | --- | --- |
@@ -19,7 +23,7 @@ Yêu cầu: **Node.js ≥ 20.11**.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173  (thêm ?noboot để bỏ qua màn hình boot)
+npm run dev        # http://localhost:5173 (tiếng Việt) và /en/ (tiếng Anh); thêm ?noboot để bỏ qua màn hình boot
 npm test           # unit test (Vitest) — chạy sau mỗi lần sửa
 npm run build      # type-check + build ra dist/
 npm run preview    # xem bản build tại http://localhost:4173
@@ -27,15 +31,19 @@ npm run preview    # xem bản build tại http://localhost:4173
 
 ## Cập nhật nội dung CV
 
-Toàn bộ nội dung nằm ở **một file duy nhất: [`src/data/cv.ts`](src/data/cv.ts)**. Trang web, thẻ meta và JSON-LD đều sinh ra từ file này.
+Toàn bộ nội dung của **cả hai ngôn ngữ** nằm ở **một file duy nhất: [`src/data/cv.ts`](src/data/cv.ts)**. Cả hai trang, thẻ meta và JSON-LD đều sinh ra từ file này.
 
-- Sửa xong chạy `npm test` (có test kiểm tra dữ liệu: tháng hợp lệ, filter có dự án khớp, file PDF tồn tại…) rồi `npm run build`.
-- **Tự tính, không cần sửa tay:** số năm kinh nghiệm, thời gian từng công việc ("2 yrs 9 mos"), số dự án, số công nghệ, năm bản quyền. Trình duyệt tính lại theo ngày hiện tại nên bản build cũ không bị sai số liệu.
+- Chữ cần dịch viết theo cặp `{ vi: '…', en: '…' }`. Thiếu một ngôn ngữ thì TypeScript báo lỗi (`npm test`, `npm run build`), nên không thể quên dịch. Dữ liệu không phụ thuộc ngôn ngữ (email, số điện thoại, tên công nghệ, ngày tháng) chỉ viết một lần.
+- Nội dung tiếng Việt lấy từ CV tiếng Việt, tiếng Anh lấy từ CV tiếng Anh. Sửa CV nào thì sửa phía `vi` hoặc `en` tương ứng.
+- Ngày tháng viết dạng `'2024-04'`, `'2024'` hoặc `'present'`; web tự định dạng theo ngôn ngữ: "04/2024 – nay", "2 năm 9 tháng" và "Apr 2024 – Present", "2 yrs 9 mos".
+- Sửa xong chạy `npm test` (có test kiểm tra dữ liệu: đủ hai ngôn ngữ, tháng hợp lệ, filter có dự án khớp, file PDF tồn tại…) rồi `npm run build`.
+- **Tự tính, không cần sửa tay:** số năm kinh nghiệm, thời gian từng công việc, số dự án, số công nghệ, năm bản quyền. Trình duyệt tính lại theo ngày hiện tại nên bản build cũ không bị sai số liệu.
 - Các dòng có comment `✎ editorial` là câu chữ viết thêm cho web (tiêu đề section, tagline…), **không có trong PDF**. Bạn xem lại và sửa tuỳ ý.
 - Viết `*chữ*` trong tiêu đề section để tô gradient cho phần đó.
-- Thay CV PDF: chỉ cần thay file PDF ở thư mục gốc (giữ tên như `cvFile.href`). `npm run dev`, `npm test` và `npm run build` tự chép nó vào `public/` (script [`scripts/sync-cv-pdf.mjs`](scripts/sync-cv-pdf.mjs)). Nhớ cập nhật nội dung tương ứng trong `cv.ts`.
-- Ẩn số điện thoại: xoá trường `phone`. Thêm GitHub/LinkedIn: thêm vào `person.links`.
-- Khi đã có domain: điền `site.url` để bật `canonical`, `og:url`, `og:image` (ảnh preview `public/og-image.png`).
+- Thay CV PDF: chỉ cần thay file PDF ở thư mục gốc, giữ tên như `cvFile.href` (`…_CV_VN.pdf` cho tiếng Việt, `…_CV.pdf` cho tiếng Anh). `npm run dev`, `npm test` và `npm run build` tự chép chúng vào `public/` (script [`scripts/sync-cv-pdf.mjs`](scripts/sync-cv-pdf.mjs)). Nhớ cập nhật nội dung tương ứng trong `cv.ts`.
+- Ẩn số điện thoại: xoá trường `phone`.
+- Trang hồ sơ (LinkedIn, GitHub…): thêm vào `person.links`. Mỗi link hiện ở hero, trong JSON-LD (`sameAs`) và thành một thẻ trong section Liên hệ (hiện có LinkedIn).
+- `site.url` (hiện là `https://vandung.cv/`) bật `canonical`, `hreflang`, `og:url` và `og:image` cho từng trang. Ảnh preview: `public/og-image.png` (tiếng Việt), `public/og-image-en.png` (tiếng Anh), kích thước 1200×630.
 
 ## Tuỳ biến giao diện và 3D
 
@@ -61,14 +69,14 @@ Toàn bộ nội dung nằm ở **một file duy nhất: [`src/data/cv.ts`](src/
 
 Dự án đã `openspec init` cho **Claude Code** (`.claude/`) và **Kiro** (`.kiro/`).
 
-- **Đặc tả hiện tại** (mô tả web *phải* hoạt động thế nào): [`openspec/specs/`](openspec/specs/), gồm 6 capability:
-  `cv-content`, `portfolio-page`, `particle-scene`, `interactive-effects`, `accessibility-seo`, `static-build`.
+- **Đặc tả hiện tại** (mô tả web *phải* hoạt động thế nào): [`openspec/specs/`](openspec/specs/), gồm 7 capability:
+  `cv-content`, `i18n`, `portfolio-page`, `particle-scene`, `interactive-effects`, `accessibility-seo`, `static-build`.
 - **Lịch sử thay đổi** (proposal, design, tasks): [`openspec/changes/archive/`](openspec/changes/archive/).
 - **Bối cảnh dự án cho AI:** [`openspec/config.yaml`](openspec/config.yaml). Hướng dẫn cho AI agent: [`AGENTS.md`](AGENTS.md).
 
 Quy trình cho một thay đổi mới, gõ trong Claude Code hoặc Kiro:
 
-1. `/opsx:propose thêm bản tiếng Việt cho trang` → AI tạo `proposal.md`, `design.md`, delta specs, `tasks.md` trong `openspec/changes/<tên>/`.
+1. `/opsx:propose thêm ảnh chụp màn hình cho từng dự án` → AI tạo `proposal.md`, `design.md`, delta specs, `tasks.md` trong `openspec/changes/<tên>/`.
 2. Đọc và chỉnh proposal nếu cần, rồi `/opsx:apply` → AI làm theo `tasks.md` và đánh dấu từng task.
 3. `/opsx:archive` → gộp delta specs vào `openspec/specs/` và lưu change vào `archive/`.
 
@@ -84,17 +92,20 @@ openspec validate --all --strict  # kiểm tra định dạng specs/changes
 openspec view                     # dashboard tương tác
 ```
 
-Gợi ý các change tiếp theo: `add-vietnamese-version`, `add-profile-links` (GitHub/LinkedIn), `add-custom-domain` (điền `site.url`, og-image), `add-project-screenshots`.
+Gợi ý change tiếp theo: `add-project-screenshots` (ảnh chụp màn hình cho từng dự án).
 
 ## Cấu trúc thư mục
 
 ```
-├─ index.html              # khung HTML (placeholder được plugin thay bằng nội dung)
-├─ vite.config.ts          # plugin cv-prerender + cấu hình build/test
-├─ public/                 # PDF CV, favicon, og-image
+├─ index.html              # khung HTML trang tiếng Việt (/); placeholder được plugin thay bằng nội dung
+├─ en/index.html           # khung HTML trang tiếng Anh (/en/), giống hệt index.html (ngôn ngữ lấy từ đường dẫn)
+├─ vite.config.ts          # plugin cv-prerender + cấu hình build/test (build cả hai trang)
+├─ *.pdf                   # hai bản CV (tiếng Việt _VN, tiếng Anh), tự chép vào public/
+├─ public/                 # PDF CV, favicon, og-image (vi + en)
+├─ scripts/                # sync-cv-pdf.mjs
 ├─ src/
-│  ├─ data/                # cv.ts (nội dung) · types.ts · derive.ts (giá trị tính toán)
-│  ├─ render/              # hàm thuần data → HTML (chạy lúc build)
+│  ├─ data/                # cv.ts (nội dung vi/en) · types.ts · i18n.ts (ngôn ngữ, đường dẫn) · derive.ts
+│  ├─ render/              # hàm thuần data → HTML (chạy lúc build); document.ts ghép khung + ngôn ngữ
 │  ├─ scene/               # Three.js: shapes, shaders, scroll driver, quality, ParticleScene
 │  ├─ ui/                  # hiệu ứng tương tác (boot, nav, motion, sphere, filter, tilt…)
 │  ├─ styles/              # CSS (tokens, base, layout, components, sections, effects)

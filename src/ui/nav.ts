@@ -14,6 +14,7 @@ export function initNav(runtime: RuntimeData): void {
   const hudLabel = document.querySelector<HTMLElement>('[data-hud-label]');
   const hudBar = document.querySelector<HTMLElement>('[data-hud-bar]');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const langLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]')];
   const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
 
   // ----- Scroll-driven chrome (rAF-throttled) -----
@@ -47,6 +48,12 @@ export function initNav(runtime: RuntimeData): void {
     const index = sections.findIndex((s) => s.id === id);
     if (hudIndex && index >= 0) hudIndex.textContent = pad2(index);
     if (hudLabel) hudLabel.textContent = runtime.sections[id] ?? id;
+    // The VI | EN switcher keeps the reader's place: point both links at the section in view
+    // (spec: openspec/specs/i18n → "Language switcher").
+    for (const a of langLinks) {
+      const base = a.dataset.hrefBase ?? a.getAttribute('href') ?? './';
+      a.setAttribute('href', id === 'hero' ? base : `${base}#${id}`);
+    }
   };
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(

@@ -1,16 +1,21 @@
+/**
+ * Rendering of the English page (`/en/`). Language-specific checks for both pages live in i18n.test.ts.
+ */
 import { describe, expect, it } from 'vitest';
-import { cv } from '../src/data/cv';
+import { cv as source } from '../src/data/cv';
+import { computeStats } from '../src/data/derive';
+import { resolveCv } from '../src/data/i18n';
 import type { Cv } from '../src/data/types';
 import { renderHead, renderPage } from '../src/render';
 import { engineerCode } from '../src/render/code';
-import { computeStats } from '../src/data/derive';
 import { esc, highlight } from '../src/render/html';
 import { groupHonors } from '../src/render/sections/honors';
 import { SECTION_IDS } from '../src/scene/sections';
 
 const NOW = new Date(2026, 11, 17);
-const page = renderPage(cv, NOW);
-const head = renderHead(cv);
+const cv = resolveCv(source, 'en');
+const page = renderPage(cv, NOW, 'en');
+const head = renderHead(cv, 'en');
 
 describe('renderPage', () => {
   it('renders every section in order', () => {
@@ -42,10 +47,10 @@ describe('renderPage', () => {
     }
   });
 
-  it('offers contact links and the PDF download', () => {
+  it('offers contact links and the English PDF from the site root', () => {
     expect(page).toContain(`href="mailto:${cv.person.email}"`);
     expect(page).toContain('href="tel:+84332051495"');
-    expect(page.split(`href="${cv.cvFile.href}" download`).length - 1).toBeGreaterThanOrEqual(3);
+    expect(page.split(`href="../${cv.cvFile.href}" download`).length - 1).toBeGreaterThanOrEqual(3);
   });
 
   it('opens external project links safely in a new tab', () => {
@@ -65,7 +70,7 @@ describe('renderPage', () => {
   });
 
   it('never leaks undefined/null and ships parseable runtime data', () => {
-    expect(page).not.toMatch(/undefined|>null</);
+    expect(page).not.toMatch(/undefined|>null<|\[object Object\]/);
     const json = /<script type="application\/json" id="cv-runtime">(.*?)<\/script>/.exec(page)?.[1];
     expect(json).toBeDefined();
     const data = JSON.parse(json!);
@@ -86,20 +91,23 @@ describe('renderHead', () => {
     expect(data['@type']).toBe('Person');
     expect(data.name).toBe(cv.person.name);
     expect(data.worksFor.name).toBe('iDAS');
+    expect(data.url).toBe('https://vandung.cv/en/');
+    expect(data.sameAs).toContain('https://www.linkedin.com/in/dungpv1512');
   });
 
   it('emits canonical/og:url/og:image only when site.url is set', () => {
-    const withoutUrl = renderHead({ ...cv, site: { ...cv.site, url: '' } } satisfies Cv);
+    const withoutUrl = renderHead({ ...cv, site: { ...cv.site, url: '' } } satisfies Cv, 'en');
     expect(withoutUrl).not.toContain('rel="canonical"');
     expect(withoutUrl).not.toContain('og:image');
-    const withUrl = renderHead({ ...cv, site: { ...cv.site, url: 'https://example.dev/cv/' } } satisfies Cv);
-    expect(withUrl).toContain('<link rel="canonical" href="https://example.dev/cv/" />');
-    expect(withUrl).toContain('<meta property="og:image" content="https://example.dev/cv/og-image.png" />');
+    expect(withoutUrl).not.toContain('hreflang');
+    const withUrl = renderHead({ ...cv, site: { ...cv.site, url: 'https://example.dev/cv/' } } satisfies Cv, 'en');
+    expect(withUrl).toContain('<link rel="canonical" href="https://example.dev/cv/en/" />');
+    expect(withUrl).toContain('<meta property="og:image" content="https://example.dev/cv/og-image-en.png" />');
   });
 
   it('uses the configured public URL for canonical and social previews', () => {
-    expect(head).toContain(`<link rel="canonical" href="${cv.site.url}" />`);
-    expect(head).toContain(`<meta property="og:image" content="${new URL(cv.site.ogImage, cv.site.url)}" />`);
+    expect(head).toContain('<link rel="canonical" href="https://vandung.cv/en/" />');
+    expect(head).toContain('<meta property="og:image" content="https://vandung.cv/og-image-en.png" />');
   });
 });
 

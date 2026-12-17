@@ -29,7 +29,8 @@ function escapeRegExp(value: string): string {
 
 /**
  * Escapes `text` and wraps every configured term in `<mark>`.
- * Longer terms win ("StackExchange.Redis" before "Redis"); terms only match on word boundaries.
+ * Longer terms win ("StackExchange.Redis" before "Redis"); terms only match on Unicode word
+ * boundaries, so Vietnamese terms never match inside a longer word.
  */
 export function highlight(text: string, terms: readonly string[]): string {
   const escaped = esc(text);
@@ -39,7 +40,7 @@ export function highlight(text: string, terms: readonly string[]): string {
     .sort((a, b) => b.length - a.length)
     .map((t) => escapeRegExp(esc(t)))
     .join('|');
-  const pattern = new RegExp(`(?<![\\w])(${alternation})(?![\\w])`, 'g');
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${alternation})(?![\\p{L}\\p{N}_])`, 'gu');
   return escaped.replace(pattern, '<mark>$1</mark>');
 }
 

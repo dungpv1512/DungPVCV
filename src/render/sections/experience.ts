@@ -24,7 +24,7 @@ export function renderExperience(ctx: RenderContext): string {
               </div>
               <div class="xp-card__meta">
                 ${current ? `<span class="badge badge--live"><span class="status-dot" aria-hidden="true"></span>${esc(ui.current)}</span>` : ''}
-                <span class="xp-card__period">${esc(formatPeriod(job.start, job.end, ui.present))}</span>
+                <span class="xp-card__period">${esc(formatPeriod(job.start, job.end, ui.present, ctx.lang))}</span>
                 <span class="xp-card__duration" data-from="${esc(job.start)}" data-to="${esc(job.end ?? '')}">${esc(formatDuration(roleMonths(job, now), ui.duration))}</span>
               </div>
             </header>

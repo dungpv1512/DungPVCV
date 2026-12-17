@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cv } from '../src/data/cv';
+import { cv as source } from '../src/data/cv';
+import { resolveCv } from '../src/data/i18n';
 import { renderPage } from '../src/render';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
@@ -19,7 +20,7 @@ describe('motion default', () => {
   });
 
   it('renders no notice about system motion settings', () => {
-    expect(renderPage(cv, new Date(2026, 11, 17))).not.toMatch(/motion-hint|data-motion-enable/);
+    expect(renderPage(resolveCv(source, 'vi'), new Date(2026, 11, 17), 'vi')).not.toMatch(/motion-hint|data-motion-enable/);
   });
 
   it('still lets the OS preference disable CSS animations when JavaScript is off', () => {

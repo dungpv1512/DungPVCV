@@ -5,7 +5,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cv } from '../src/data/cv';
+import { cv as source } from '../src/data/cv';
+import { resolveCv } from '../src/data/i18n';
 import { renderPage } from '../src/render';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -42,7 +43,7 @@ describe('styled first paint', () => {
   });
 
   it('gives every inline SVG an intrinsic width and height', () => {
-    const svgs = renderPage(cv, new Date(2026, 11, 17)).match(/<svg\b[^>]*>/g) ?? [];
+    const svgs = renderPage(resolveCv(source, 'vi'), new Date(2026, 11, 17), 'vi').match(/<svg\b[^>]*>/g) ?? [];
     expect(svgs.length).toBeGreaterThan(10);
     for (const tag of svgs) {
       expect(tag, tag).toMatch(/\swidth="\d+"/);

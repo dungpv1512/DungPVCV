@@ -1,4 +1,4 @@
-import { fill, stackMatches } from '../../data/derive';
+import { fill, formatSpan, stackMatches } from '../../data/derive';
 import type { Project } from '../../data/types';
 import type { RenderContext } from '../context';
 import { sectionIntro, sectionOpen } from '../context';
@@ -28,7 +28,7 @@ function projectCard(ctx: RenderContext, p: Project, index: number): string {
   return `
   <article class="card project-card${p.featured ? ' project-card--featured' : ''} reveal" data-project data-stack="${esc(p.stack.join('|').toLowerCase())}" data-tilt aria-labelledby="${id}" style="--reveal-delay:${(index % 2) * 90}ms">
     <div class="project-card__top">
-      <span class="project-card__period">${icon('calendar')}${esc(p.period)}</span>
+      <span class="project-card__period">${icon('calendar')}${esc(formatSpan(p.period, ui.present, ctx.lang))}</span>
       ${badges ? `<span class="project-card__badges">${badges}</span>` : ''}
     </div>
     <h3 class="project-card__title" id="${id}">${esc(p.name)}</h3>

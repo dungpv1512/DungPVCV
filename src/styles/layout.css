@@ -142,6 +142,43 @@
   transform: translateX(12px);
 }
 
+/* Language switcher (VI | EN): two plain links, the current language highlighted. */
+.lang-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lang-switch__link {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  transition:
+    color 0.25s,
+    background-color 0.25s;
+}
+
+.lang-switch__link:hover {
+  color: var(--text);
+}
+
+.lang-switch__link[aria-current='page'] {
+  color: #fff;
+  background: var(--grad-button);
+}
+
 .no-js .motion-toggle {
   display: none;
 }
@@ -230,7 +267,7 @@
     display: inline-grid;
   }
 
-  .motion-toggle {
+  .lang-switch {
     margin-left: auto;
   }
 
@@ -245,9 +282,57 @@
   }
 }
 
-/* Medium widths: drop the link numbers so the full nav fits on one row. */
+/* Desktop row: brand, nav, VI | EN, Motion and Download CV share one line. The spacing is sized for
+   the longest labels (Vietnamese) with room to spare, and no item ever breaks onto a second line. */
+@media (min-width: 1100px) {
+  .site-header__inner {
+    gap: 1rem;
+  }
+
+  .brand,
+  .site-nav__link,
+  .motion-toggle,
+  .site-header__cta {
+    white-space: nowrap;
+  }
+
+  .site-nav__list {
+    gap: 0.1rem;
+  }
+
+  .site-nav__link {
+    padding-inline: 0.7rem;
+  }
+}
+
+/* Medium widths: drop the link numbers and tighten the row so the full nav still fits. */
 @media (max-width: 1279px) {
   .site-nav__link .nav-num {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .site-header__inner {
+    gap: 0.85rem;
+  }
+
+  .site-nav__list {
+    gap: 0;
+  }
+
+  .site-nav__link {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* Phones: tighter header; the switcher shows only the other language, as a single pill. */
+@media (max-width: 480px) {
+  .site-header__inner {
+    gap: 0.6rem;
+  }
+
+  .lang-switch__link[aria-current='page'] {
     display: none;
   }
 }
@@ -322,6 +407,11 @@
   line-height: 1.02;
   letter-spacing: -0.035em;
   text-wrap: balance;
+}
+
+/* Vietnamese stacks diacritics above and below letters: give the lines more room. */
+:lang(vi) .section-title {
+  line-height: 1.14;
 }
 
 .section-lead {
