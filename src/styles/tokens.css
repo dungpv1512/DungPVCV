@@ -1,0 +1,47 @@
+/* Design tokens — change the look of the whole site from here. */
+:root {
+  /* Surfaces */
+  --bg: #05050c;
+  --bg-elevated: #0b0a1a;
+  --surface: rgba(16, 15, 36, 0.66);
+  --surface-strong: rgba(19, 18, 42, 0.86);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Text (muted/dim keep ≥ 4.5:1 on card backgrounds) */
+  --text: #eeedf8;
+  --text-soft: #d2d1e6;
+  --text-muted: #aeadc8;
+  --text-dim: #8d8cab;
+
+  /* Accents (.NET violet + electric cyan) */
+  --violet: #8b5cf6;
+  --violet-soft: #c4b5fd;
+  --indigo: #6366f1;
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+  --gold: #fbbf24;
+  --green: #34d399;
+  --grad-brand: linear-gradient(100deg, #c4b5fd 0%, #8b5cf6 38%, #22d3ee 100%);
+  --grad-button: linear-gradient(120deg, #7c3aed 0%, #6366f1 45%, #0891b2 100%);
+  --grad-name: linear-gradient(90deg, #ddd6fe 0%, #a78bfa 30%, #8b5cf6 55%, #22d3ee 100%);
+
+  /* Type */
+  --font-display: 'Space Grotesk Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Code', ui-monospace, Consolas, monospace;
+
+  /* Shape & layout */
+  --radius-lg: 22px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --container: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --header-h: 72px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -28px rgba(0, 0, 0, 0.75);
+}

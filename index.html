@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Critical style: anything painted before the stylesheet applies is the dark page background. -->
+    <style>html{background:#05050c;color-scheme:dark}</style>
+    <!--
+      Render-blocking stylesheet, in dev and build (fonts are @imported inside it).
+      Never import CSS from TypeScript: the dev server would inject it from JavaScript and the
+      pre-rendered page would flash unstyled (openspec/specs/accessibility-seo → "Styled first paint").
+    -->
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <!--
+      Everything between the placeholders below is generated from src/data/cv.ts
+      by the "cv-prerender" plugin in vite.config.ts. Edit the data, not this file.
+    -->
+    <!--app-head-->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Progressive-enhancement flags, set before first paint
+      // (openspec/specs/accessibility-seo → "Motion preferences").
+      (function () {
+        var root = document.documentElement;
+        root.classList.remove('no-js');
+        root.classList.add('js');
+        var pref = null;
+        try { pref = localStorage.getItem('cv:motion'); } catch (e) {}
+        var systemReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        var reduce = pref === 'off' ? true : pref === 'on' ? false : systemReduce;
+        root.classList.add(reduce ? 'reduced-motion' : 'motion');
+        if (systemReduce && !pref) root.classList.add('motion-system-off');
+        try {
+          var skip = /[?&]noboot\b/.test(location.search);
+          if (!reduce && !skip && !sessionStorage.getItem('cv:booted')) root.classList.add('booting');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!--app-body-->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

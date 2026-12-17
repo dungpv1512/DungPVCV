@@ -1,0 +1,42 @@
+schema: spec-driven
+
+# Project context — shown to the AI assistant whenever it creates an OpenSpec artifact.
+context: |
+  Project: personal CV / portfolio web app for Pham Van Dung (C# / .NET Developer, Backend & Fullstack Engineering).
+  Source document: Pham_Van_Dung_CSharp_DotNet_CV.pdf (repo root; a copy is served from public/ for download).
+  Audience: recruiters, hiring managers and engineers. Site content language: English (same as the CV).
+
+  Tech stack:
+    - Vite 6 + TypeScript (strict), no UI framework. Node >= 20.11 (Vite 7+ would need Node >= 20.19).
+    - Three.js (only runtime dependency) with custom GLSL shaders for the particle-morph background scene.
+    - Self-hosted variable fonts via @fontsource-variable (Space Grotesk, Inter, JetBrains Mono).
+    - Vitest for unit tests of pure logic (data helpers, rendering, shape generators).
+
+  Architecture (where things live):
+    - src/data/cv.ts       → SINGLE SOURCE OF TRUTH for all CV content, typed by src/data/types.ts.
+    - src/data/derive.ts   → values computed from the data (years of experience, durations, counts).
+    - src/render/*         → pure functions (data → HTML string). The Vite plugin in vite.config.ts uses them to
+                             pre-render the whole page + <head> meta/JSON-LD into index.html at dev and build time.
+                             The client re-renders only if the pre-rendered markup is missing.
+    - src/scene/*          → Three.js particle scene: shape generators (shapes.ts), per-section scene config
+                             (sections.ts), shaders (shaders.ts), renderer/loop/adaptive quality (ParticleScene.ts).
+    - src/ui/*             → progressive-enhancement behaviours that attach to the pre-rendered DOM.
+    - src/styles/*         → plain CSS; design tokens (colours, fonts, spacing) in tokens.css.
+
+  Conventions:
+    - Content changes go to src/data/cv.ts only; never hard-code CV text in render or UI code.
+    - Every motion effect must respect prefers-reduced-motion.
+    - The page must stay fully readable without WebGL and without JavaScript.
+    - Keep three as the only runtime dependency unless a change explicitly justifies another.
+    - Commands: npm run dev | npm test | npm run build (type-check + build) | npm run preview.
+
+rules:
+  proposal:
+    - Name the affected capability specs (openspec/specs/<capability>) and whether src/data/cv.ts changes.
+    - Keep it short; include a Non-goals list when scope could creep (e.g. "no CMS", "no backend").
+  specs:
+    - Every requirement uses SHALL/MUST and has at least one "#### Scenario:" with WHEN/THEN bullets.
+  design:
+    - When the change touches the 3D scene, state its performance impact and the reduced-motion / no-WebGL behaviour.
+  tasks:
+    - Finish every change with verification tasks - npm test, npm run build, and a visual check at desktop (1440px) and mobile (390px) widths.

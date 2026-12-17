@@ -1,0 +1,13 @@
+/*
+ * Entry stylesheet — linked from index.html with <link rel="stylesheet"> (render-blocking).
+ * Do not import it (or any CSS) from TypeScript: see openspec/specs/accessibility-seo → "Styled first paint".
+ */
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './layout.css';
+@import './sections.css';
+@import './effects.css';

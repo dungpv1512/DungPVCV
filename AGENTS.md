@@ -1,0 +1,60 @@
+# AGENTS.md — guide for AI coding assistants (Claude Code, Kiro, …)
+
+Personal 3D CV portfolio of **Pham Van Dung** (C# / .NET Developer), built from
+`Pham_Van_Dung_CSharp_DotNet_CV.pdf`. Static single page: Vite 6 + TypeScript (no framework) + Three.js.
+
+## Source of truth
+
+- **Behaviour / requirements:** `openspec/specs/<capability>/spec.md`. Read the relevant spec before changing code.
+  Capabilities: `cv-content`, `portfolio-page`, `particle-scene`, `interactive-effects`, `accessibility-seo`, `static-build`.
+- **Content:** `src/data/cv.ts` (typed by `src/data/types.ts`). Never hard-code CV text in render or UI code.
+- **Project context for OpenSpec artifacts:** `openspec/config.yaml`.
+
+## Commands
+
+```bash
+npm run dev       # dev server (cv.ts / src/render/* edits restart it automatically)
+npm test          # Vitest unit tests — run after every change
+npm run build     # tsc --noEmit + vite build → dist/
+npm run preview   # serve dist/
+openspec list --specs            # list capabilities
+openspec validate --all --strict # validate specs and changes
+```
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `src/data/cv.ts` | All content, section copy, UI labels |
+| `src/data/derive.ts` | Computed values (years, durations, counts) — pure |
+| `src/render/*` | Pure `(cv) => HTML string` renderers, run at build time by the plugin in `vite.config.ts` |
+| `src/scene/sections.ts` | Page section order + 3D shape/side/palette per section |
+| `src/scene/shapes.ts` | Particle shape generators (same point count for all shapes) |
+| `src/scene/shaders.ts`, `ParticleScene.ts`, `scrollDriver.ts`, `quality.ts` | Three.js scene, scroll mapping, adaptive quality |
+| `src/ui/*` | Progressive enhancements attached to the pre-rendered DOM |
+| `src/styles/*` | Plain CSS; tokens in `tokens.css`; motion/no-js/no-webgl rules in `effects.css` |
+| `tests/*` | Unit tests (pure logic + rendered HTML + data integrity) |
+
+## Rules
+
+1. **Spec-driven changes.** Any change to behaviour, layout, the 3D scene or tooling goes through OpenSpec:
+   `/opsx:propose <idea>` → `/opsx:apply` → `/opsx:archive` (skills in `.claude/skills/`, `.kiro/skills/`).
+   Pure content edits in `src/data/cv.ts` that do not change behaviour need no change proposal.
+2. **Progressive enhancement.** The page must stay fully readable without JavaScript and without WebGL.
+   UI code only enhances markup produced by `src/render/*`.
+3. **Motion.** Every animation respects the motion mode: CSS uses `html.motion` / `html.reduced-motion`;
+   JS calls `isMotion()` from `src/ui/motion.ts` (the header toggle can switch it at runtime).
+4. **Styles are linked, never imported.** `index.html` links `src/styles/main.css` with `<link rel="stylesheet">`
+   (fonts are `@import`ed inside it). Never `import '….css'` (or a font package) from TypeScript: the dev server would
+   inject it from JavaScript and the pre-rendered page would flash unstyled (`accessibility-seo` → "Styled first paint";
+   guarded by `tests/first-paint.test.ts`).
+5. **Dependencies.** `three` is the only runtime dependency (plus self-hosted fonts). Justify any new one in the proposal.
+6. **Node.** Vite is pinned to 6.x because the owner's Node is 20.11 (Vite 7+ needs ≥ 20.19). Upgrading is its own change.
+7. **Keep tests green.** Add or update tests in `tests/` for new pure logic; `npm test` and `npm run build` must pass.
+
+## Verification checklist
+
+- `npm test` and `npm run build` pass.
+- `npm run dev`, then check 1440px and 390px widths; console free of errors.
+- Append `?noboot` to the URL to skip the boot overlay while testing.
+- On Windows with "Animation effects" off, browsers report reduced motion: use the header **Motion** toggle.

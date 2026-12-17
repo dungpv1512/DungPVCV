@@ -1,0 +1,377 @@
+/*
+ * Motion layer. Class flags on <html> (set by the inline script in index.html and by main.ts):
+ *   .js / .no-js        JavaScript available?
+ *   .motion / .reduced-motion
+ *   .booting            first visit of the session → boot overlay visible
+ *   .js-ready           main.ts is running (reveal targets may be hidden until in view)
+ *   .no-webgl           the particle scene could not start
+ */
+
+/* ---------- Boot overlay ---------- */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  place-items: center;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at 50% 40%, #0d0c22, #040409 70%);
+  transition:
+    opacity 0.6s var(--ease-out),
+    visibility 0.6s;
+}
+
+.booting .boot,
+.boot.boot--out {
+  display: grid;
+}
+
+/* Fail-safe: even if JavaScript never runs, the overlay goes away by itself. */
+.booting .boot {
+  animation: boot-failsafe 0.6s ease 3.6s forwards;
+}
+
+.boot.boot--out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot__window {
+  width: min(640px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: rgba(10, 10, 24, 0.94);
+  box-shadow: 0 40px 120px -30px rgba(124, 58, 237, 0.5);
+}
+
+.boot__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.boot__log {
+  margin: 0;
+  padding: 1.1rem 1.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 2.2vw, 0.85rem);
+  line-height: 1.85;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.boot__line {
+  display: block;
+  opacity: 0;
+  animation: show 0.01s linear forwards;
+  animation-delay: calc(var(--d) * 150ms + 120ms);
+}
+
+.c-prompt {
+  color: var(--pink);
+}
+
+.c-ok {
+  color: var(--green);
+}
+
+.c-info {
+  color: var(--cyan);
+}
+
+.c-dim {
+  color: var(--text-muted);
+}
+
+.boot__progress {
+  height: 2px;
+  margin: 0.4rem 1.2rem 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.boot__progress span {
+  display: block;
+  height: 100%;
+  background: var(--grad-brand);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  animation: grow-x 1.3s var(--ease-in-out) 0.1s forwards;
+}
+
+.boot__skip {
+  padding: 0.8rem 1.2rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* ---------- Hero entrance (starts when the boot overlay leaves) ---------- */
+.motion:not(.booting) .hero__name .ch {
+  animation: letter-in 1s var(--ease-out) both;
+  animation-delay: calc(150ms + var(--i) * 45ms);
+}
+
+.motion:not(.booting) .hero__hello,
+.motion:not(.booting) .hero__role,
+.motion:not(.booting) .hero__tagline,
+.motion:not(.booting) .hero__actions,
+.motion:not(.booting) .hero__meta,
+.motion:not(.booting) .scroll-cue__label {
+  animation: fade-up 0.9s var(--ease-out) both;
+}
+
+.motion:not(.booting) .hero__hello {
+  animation-delay: 0.05s;
+}
+.motion:not(.booting) .hero__role {
+  animation-delay: 0.65s;
+}
+.motion:not(.booting) .hero__tagline {
+  animation-delay: 0.8s;
+}
+.motion:not(.booting) .hero__actions {
+  animation-delay: 0.95s;
+}
+.motion:not(.booting) .hero__meta {
+  animation-delay: 1.1s;
+}
+.motion:not(.booting) .scroll-cue__label {
+  animation-delay: 1.4s;
+}
+
+/* ---------- Scroll reveals (individual `translate` so it composes with tilt `transform`) ---------- */
+.js-ready.motion .reveal {
+  opacity: 0;
+  translate: 0 26px;
+  transition:
+    opacity 0.9s var(--ease-out) var(--reveal-delay, 0ms),
+    translate 0.9s var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.js-ready.motion .reveal[data-tilt] {
+  transition:
+    opacity 0.9s var(--ease-out) var(--reveal-delay, 0ms),
+    translate 0.9s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 0.6s var(--ease-out);
+}
+
+.js-ready.motion .reveal[data-tilt].is-tilting {
+  transition:
+    opacity 0.9s var(--ease-out) var(--reveal-delay, 0ms),
+    translate 0.9s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 0.12s linear;
+}
+
+.js-ready.motion .reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- Engineer.cs typing ---------- */
+.js-ready.motion [data-code-card]:not(.is-typed) .code-line {
+  clip-path: inset(0 100% 0 0);
+}
+
+.js-ready.motion [data-code-card].is-typing .code-line {
+  animation: type-line var(--dur) steps(var(--steps), end) var(--delay) forwards;
+}
+
+.js-ready.motion [data-code-card]:not(.is-typed) .code-caret {
+  opacity: 0;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotateX(-75deg);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes type-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes boot-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(52, 211, 153, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    top: -40%;
+  }
+  100% {
+    top: 110%;
+  }
+}
+
+@keyframes nebula-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-4%, 3%, 0) scale(1.08);
+  }
+}
+
+/* ---------- Without JavaScript ---------- */
+.no-js .boot,
+.no-js .hud,
+.no-js .project-filter,
+.no-js .copy-btn,
+.no-js .skill-sphere-wrap {
+  display: none;
+}
+
+.no-js .timeline::after {
+  transform: scaleY(1);
+}
+
+/* ---------- Without WebGL (or JavaScript): soft orbs stand in for the particle shapes ---------- */
+.no-webgl .scene {
+  display: none;
+}
+
+.no-js .section-intro__anchor,
+.no-webgl .section-intro__anchor,
+.no-js .hero__visual,
+.no-webgl .hero__visual {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(196, 181, 253, 0.28), transparent 18%),
+    radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.22), transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.12), transparent 62%);
+}
+
+.no-webgl .backdrop__nebula {
+  inset: -5%;
+  filter: saturate(1.3);
+}
+
+/* ---------- Reduced motion ---------- */
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+.reduced-motion .caret,
+.reduced-motion .code-caret {
+  display: none;
+}
+
+.reduced-motion .timeline::after {
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .no-js *,
+  .no-js *::before,
+  .no-js *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
