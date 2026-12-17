@@ -1,7 +1,7 @@
 /**
- * Motion mode: the system preference is the default, the header "Motion" toggle overrides it
- * at runtime and the choice is stored in localStorage ("cv:motion" = "on" | "off").
- * The inline script in index.html applies the stored choice before first paint.
+ * Motion mode: on by default for every visitor (the OS reduced-motion setting is not applied);
+ * the header "Motion" toggle switches it at runtime and the choice is stored in localStorage
+ * ("cv:motion" = "on" | "off"). The inline script in index.html applies it before first paint.
  * Spec: openspec/specs/interactive-effects → "Motion toggle".
  */
 const root = document.documentElement;
@@ -27,7 +27,6 @@ export function initMotionToggle(scene: Promise<MotionAware | null>): void {
   const set = (on: boolean) => {
     root.classList.toggle('motion', on);
     root.classList.toggle('reduced-motion', !on);
-    root.classList.remove('motion-system-off');
     try {
       localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off');
     } catch {
@@ -38,11 +37,5 @@ export function initMotionToggle(scene: Promise<MotionAware | null>): void {
   };
 
   toggle?.addEventListener('click', () => set(!isMotion()));
-  document.querySelectorAll<HTMLButtonElement>('[data-motion-enable]').forEach((button) =>
-    button.addEventListener('click', () => {
-      set(true);
-      toggle?.focus();
-    }),
-  );
   sync();
 }

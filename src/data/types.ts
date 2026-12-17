@@ -106,9 +106,6 @@ export interface UiLabels {
   motion: string;
   motionTurnOff: string;
   motionTurnOn: string;
-  /** Hero notice when the operating system asks for reduced motion. */
-  motionHint: string;
-  motionEnable: string;
   downloadCv: string;
   viewProjects: string;
   getInTouch: string;

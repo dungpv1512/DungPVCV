@@ -24,12 +24,11 @@
         var root = document.documentElement;
         root.classList.remove('no-js');
         root.classList.add('js');
-        var pref = null;
-        try { pref = localStorage.getItem('cv:motion'); } catch (e) {}
-        var systemReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        var reduce = pref === 'off' ? true : pref === 'on' ? false : systemReduce;
+        // Motion is on by default for everyone; only the visitor's own choice
+        // (header Motion toggle, stored as cv:motion) turns it off.
+        var reduce = false;
+        try { reduce = localStorage.getItem('cv:motion') === 'off'; } catch (e) {}
         root.classList.add(reduce ? 'reduced-motion' : 'motion');
-        if (systemReduce && !pref) root.classList.add('motion-system-off');
         try {
           var skip = /[?&]noboot\b/.test(location.search);
           if (!reduce && !skip && !sessionStorage.getItem('cv:booted')) root.classList.add('booting');

@@ -44,6 +44,8 @@ openspec validate --all --strict # validate specs and changes
    UI code only enhances markup produced by `src/render/*`.
 3. **Motion.** Every animation respects the motion mode: CSS uses `html.motion` / `html.reduced-motion`;
    JS calls `isMotion()` from `src/ui/motion.ts` (the header toggle can switch it at runtime).
+   Motion is ON by default for everyone (owner decision, see the `default-motion-on` change); the OS
+   `prefers-reduced-motion` setting only applies to no-JS pages.
 4. **Styles are linked, never imported.** `index.html` links `src/styles/main.css` with `<link rel="stylesheet">`
    (fonts are `@import`ed inside it). Never `import '….css'` (or a font package) from TypeScript: the dev server would
    inject it from JavaScript and the pre-rendered page would flash unstyled (`accessibility-seo` → "Styled first paint";
@@ -57,4 +59,4 @@ openspec validate --all --strict # validate specs and changes
 - `npm test` and `npm run build` pass.
 - `npm run dev`, then check 1440px and 390px widths; console free of errors.
 - Append `?noboot` to the URL to skip the boot overlay while testing.
-- On Windows with "Animation effects" off, browsers report reduced motion: use the header **Motion** toggle.
+- To test the static mode, switch the header **Motion** toggle off (stored as `cv:motion` in localStorage).

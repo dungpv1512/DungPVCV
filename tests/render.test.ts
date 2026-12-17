@@ -89,12 +89,17 @@ describe('renderHead', () => {
   });
 
   it('emits canonical/og:url/og:image only when site.url is set', () => {
-    expect(head).not.toContain('rel="canonical"');
-    expect(head).not.toContain('og:image');
-    const withUrl: Cv = { ...cv, site: { ...cv.site, url: 'https://example.dev/cv/' } };
-    const h = renderHead(withUrl);
-    expect(h).toContain('<link rel="canonical" href="https://example.dev/cv/" />');
-    expect(h).toContain('<meta property="og:image" content="https://example.dev/cv/og-image.png" />');
+    const withoutUrl = renderHead({ ...cv, site: { ...cv.site, url: '' } } satisfies Cv);
+    expect(withoutUrl).not.toContain('rel="canonical"');
+    expect(withoutUrl).not.toContain('og:image');
+    const withUrl = renderHead({ ...cv, site: { ...cv.site, url: 'https://example.dev/cv/' } } satisfies Cv);
+    expect(withUrl).toContain('<link rel="canonical" href="https://example.dev/cv/" />');
+    expect(withUrl).toContain('<meta property="og:image" content="https://example.dev/cv/og-image.png" />');
+  });
+
+  it('uses the configured public URL for canonical and social previews', () => {
+    expect(head).toContain(`<link rel="canonical" href="${cv.site.url}" />`);
+    expect(head).toContain(`<meta property="og:image" content="${new URL(cv.site.ogImage, cv.site.url)}" />`);
   });
 });
 
@@ -107,6 +112,9 @@ describe('Engineer.cs and honors', () => {
     expect(text).toContain('Company');
     expect(text).toContain('"iDAS"');
     expect(text).toMatch(/Years\s+\{ get; \} = 6;/);
+    // Stack rows stay balanced (7 items → 4 + 3) and keep every item.
+    expect(text).toContain('"C#", ".NET", "SQL Server", "Redis",');
+    expect(text).toContain('"Angular", "React", "Docker",');
   });
 
   it('groups repeated honors into one card', () => {

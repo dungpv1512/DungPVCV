@@ -68,9 +68,11 @@ export function engineerCode(cv: Cv, stats: CvStats): CodeLine[] {
     `    public string[] Stack { get; } =`,
     '    [',
   ];
+  // Balanced rows of at most 4 items: 6 → 3+3, 7 → 4+3, 8 → 4+4, 9 → 3+3+3.
   const stack = cv.codeCard.stack.map(quote);
-  for (let i = 0; i < stack.length; i += 3) {
-    lines.push(`        ${stack.slice(i, i + 3).join(', ')},`);
+  const perRow = Math.ceil(stack.length / Math.max(1, Math.ceil(stack.length / 4)));
+  for (let i = 0; i < stack.length; i += perRow) {
+    lines.push(`        ${stack.slice(i, i + perRow).join(', ')},`);
   }
   lines.push('    ];', '}');
   return lines.map((text) => ({ text, html: highlightCSharp(text) }));

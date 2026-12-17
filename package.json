@@ -8,9 +8,12 @@
     "node": ">=20.11"
   },
   "scripts": {
+    "predev": "node scripts/sync-cv-pdf.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/sync-cv-pdf.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "pretest": "node scripts/sync-cv-pdf.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

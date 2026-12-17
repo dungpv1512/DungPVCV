@@ -60,7 +60,6 @@ export function renderHero(ctx: RenderContext): string {
               `<li class="hero__meta-item hero__links">${each(cv.person.links, (l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${icon('link')}<span>${esc(l.label)}</span></a>`)}</li>`,
           ])}
         </ul>
-        <p class="motion-hint" data-motion-hint>${icon('sparkles')}<span>${esc(cv.ui.motionHint)}</span> <button type="button" class="motion-hint__btn" data-motion-enable>${esc(cv.ui.motionEnable)}</button></p>
       </div>
       <div class="hero__visual" data-scene-anchor aria-hidden="true">
         <span class="hero__ring hero__ring--1"></span>

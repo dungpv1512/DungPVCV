@@ -1,7 +1,7 @@
 /**
  * Data integrity guard for src/data/cv.ts — run `npm test` after editing content.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { cv } from '../src/data/cv';
@@ -54,6 +54,16 @@ describe('cv.ts integrity', () => {
   it('ships the PDF CV that the site links to', () => {
     const pdf = fileURLToPath(new URL(`../public/${cv.cvFile.href}`, import.meta.url));
     expect(existsSync(pdf), `public/${cv.cvFile.href} is missing`).toBe(true);
+  });
+
+  it('serves exactly the repository-root PDF (synced by scripts/sync-cv-pdf.mjs)', () => {
+    const source = fileURLToPath(new URL(`../${cv.cvFile.href}`, import.meta.url));
+    const served = fileURLToPath(new URL(`../public/${cv.cvFile.href}`, import.meta.url));
+    expect(existsSync(source), `${cv.cvFile.href} is missing from the repository root`).toBe(true);
+    expect(
+      readFileSync(served).equals(readFileSync(source)),
+      `public/${cv.cvFile.href} differs from the root PDF — run "node scripts/sync-cv-pdf.mjs"`,
+    ).toBe(true);
   });
 
   it('keeps public profile links absolute https URLs', () => {

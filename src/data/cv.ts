@@ -10,7 +10,7 @@ import type { Cv } from './types';
  */
 export const cv: Cv = {
   site: {
-    url: '', // e.g. 'https://your-domain.dev/' — enables canonical, og:url and og:image
+    url: 'https://vandung.cv/', // enables canonical, og:url and og:image ('' to disable)
     locale: 'en',
     themeColor: '#05050c',
     ogImage: 'og-image.png',
@@ -46,6 +46,7 @@ export const cv: Cv = {
     phrases: [
       'C#/.NET backend APIs',
       'Angular interfaces',
+      'React components with Next.js',
       'workflow automation',
       'reusable application foundations',
       'deployment orchestration with Redis locks',
@@ -53,12 +54,12 @@ export const cv: Cv = {
   },
 
   summary:
-    'Software engineer with approximately six years of development experience, including an internship, across enterprise and digital transformation applications. Hands-on experience with C#/.NET, API development, SQL Server and Angular, backed by a strong DevOps background. Experienced in reusable application foundations, workflow automation, Redis-based distributed locking for deployment orchestration, performance optimization, mentoring and remote project delivery. Focused on C#/.NET backend and fullstack engineering.',
+    'Software engineer with approximately six years of development experience, including an internship, across enterprise and digital transformation applications. Hands-on experience with C#/.NET, API development and SQL Server, backed by a strong DevOps background. On the frontend, strongest in Angular (11 to 20), with hands-on React and Next.js experience and quick ramp-up on React projects. Experienced in reusable application foundations, workflow automation, Redis-based distributed locking for deployment orchestration, performance optimization, mentoring and remote project delivery. Focused on C#/.NET backend and fullstack engineering.',
 
   codeCard: {
     fileName: 'Engineer.cs',
     namespace: 'Portfolio',
-    stack: ['C#', '.NET', 'SQL Server', 'Redis', 'Angular', 'Docker'],
+    stack: ['C#', '.NET', 'SQL Server', 'Redis', 'Angular', 'React', 'Docker'],
   },
 
   // ✎ editorial — section headings and leads.
@@ -73,7 +74,7 @@ export const cv: Cv = {
       nav: 'Skills',
       kicker: 'Skills',
       title: 'A toolbox for *the whole stack*.',
-      lead: 'From C# services, SQL Server and Redis to Angular interfaces and Docker deployments.',
+      lead: 'From C# services, SQL Server and Redis to Angular and React interfaces and Docker deployments.',
     },
     experience: {
       nav: 'Experience',
@@ -126,10 +127,12 @@ export const cv: Cv = {
       id: 'frontend',
       title: 'Frontend',
       color: '#f472b6',
+      // The PDF lists "React and Next.js (hands-on)" as one item; shown here as two chips.
       items: [
-        'Angular (11, 17, 20)',
-        'React',
-        'Next.js',
+        'Angular (11, 17, 20; primary)',
+        'React (hands-on)',
+        'Next.js (hands-on)',
+        'Optimizely CMS',
         'TypeScript',
         'JavaScript',
         'NG-ZORRO',
@@ -223,6 +226,16 @@ export const cv: Cv = {
       link: { label: 'ucla.edu', href: 'https://www.ucla.edu' },
     },
     {
+      name: 'GECU',
+      subtitle: 'Credit Union Website',
+      period: '2025',
+      stack: ['React', 'Next.js', 'Optimizely CMS'],
+      purpose: 'Public website of GECU, a credit union in El Paso, Texas, with 400,000+ members.',
+      contribution: 'Developed React UI components with Next.js and integrated them with Optimizely CMS.',
+      tags: ['Remote', 'Side project'],
+      link: { label: 'gecu.com', href: 'https://www.gecu.com' },
+    },
+    {
       name: 'Industracom',
       subtitle: 'Australian B2B Marketplace',
       period: '2023 – Nov 2025',
@@ -230,7 +243,7 @@ export const cv: Cv = {
       teamSize: 8,
       purpose: 'Connects Australian business buyers and suppliers through an online B2B marketplace.',
       contribution:
-        'Developed features and resolved defects across the customer portal, vendor dashboard and website administration.',
+        'Built features and fixed defects across the customer portal, vendor dashboard and admin site.',
       tags: ['Side project'],
     },
     {
@@ -251,7 +264,7 @@ export const cv: Cv = {
       teamSize: 4,
       purpose: 'Centralizes IT support requests and ticket tracking to coordinate issue resolution.',
       contribution:
-        'Extended Smart Work for IT ticket management, coordinated team tasks and deployed to test environments.',
+        'Extended Smart Work for IT ticketing, coordinated tasks and deployed to test environments.',
     },
     {
       name: 'Smart Work',
@@ -281,15 +294,17 @@ export const cv: Cv = {
     { name: 'Smart File', description: 'Digital file management' },
     { name: 'Ecopark Tree Management', description: 'Green asset management' },
     { name: 'Tuyen Quang', description: 'Citizen activity management' },
-    { name: 'Bac Giang Digital Library', description: 'Digital educational resources' },
-    { name: 'Ninh Binh Newspaper', description: 'Online news publishing' },
+    { name: 'Bac Giang Digital Library', description: 'Educational resources' },
+    { name: 'Ninh Binh Newspaper', description: 'Online news' },
   ],
 
-  projectFilters: ['Angular', 'Docker', 'Redis', 'Hangfire', 'Three.js'],
+  projectFilters: ['Angular', 'React', 'Docker', 'Redis', 'Hangfire', 'Three.js'],
 
   highlightTerms: [
     'C#/.NET',
     'Angular',
+    'React',
+    'Next.js',
     '.NET',
     'eISO',
     'Smart Work',
@@ -346,8 +361,6 @@ export const cv: Cv = {
     motion: 'Motion',
     motionTurnOff: 'Turn animations off',
     motionTurnOn: 'Turn animations on',
-    motionHint: 'Animations are reduced by your system settings.',
-    motionEnable: 'Turn them on',
     downloadCv: 'Download CV',
     viewProjects: 'View projects',
     getInTouch: 'Get in touch',

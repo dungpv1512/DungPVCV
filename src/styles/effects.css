@@ -363,11 +363,9 @@
   transform: scaleY(1);
 }
 
+/* With JavaScript, motion follows the Motion toggle only (on by default). Without JavaScript there is
+   no toggle, so the operating system preference still switches CSS animations off. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-
   .no-js *,
   .no-js *::before,
   .no-js *::after {

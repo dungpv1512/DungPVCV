@@ -152,41 +152,6 @@
   color: var(--text);
 }
 
-/* Shown only when the OS reduces motion and the visitor has not chosen yet. */
-.motion-hint {
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.4rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.motion-system-off.reduced-motion .motion-hint {
-  display: flex;
-}
-
-.motion-hint .icon {
-  color: var(--gold);
-}
-
-.motion-hint__btn {
-  min-height: 32px;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  border-radius: 999px;
-  background: rgba(251, 191, 36, 0.1);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--gold);
-  cursor: pointer;
-}
-
-.motion-hint__btn:hover {
-  background: rgba(251, 191, 36, 0.2);
-}
-
 .hero__visual {
   position: relative;
   width: 100%;

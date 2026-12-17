@@ -40,11 +40,15 @@ Body text SHALL keep a contrast ratio of at least 4.5:1 against its background, 
 - **THEN** the contrast ratio is at least 4.5:1
 
 ### Requirement: Motion preferences
-The site SHALL decide the motion mode before first paint (inline script in the head) from the visitor's stored choice, falling back to `prefers-reduced-motion`, and SHALL disable smooth scrolling and non-essential animation when reduction is in effect. Content that moves automatically for more than five seconds (particles, skill sphere, tagline loop) SHALL be stoppable through the Motion toggle (WCAG 2.2.2).
+The site SHALL decide the motion mode before first paint (inline script in the head): motion is on unless the visitor turned it off with the Motion toggle, whose stored choice wins. When motion is off, smooth scrolling and non-essential animation SHALL be disabled. Content that moves automatically for more than five seconds (particles, skill sphere, tagline loop) SHALL be stoppable through the Motion toggle (WCAG 2.2.2). Without JavaScript, where no toggle exists, `prefers-reduced-motion: reduce` SHALL still disable CSS animations.
 
 #### Scenario: Smooth scrolling disabled
-- **WHEN** reduced motion is requested and a visitor activates a navigation link
+- **WHEN** the visitor has turned motion off and activates a navigation link
 - **THEN** the page jumps to the section without smooth scrolling
+
+#### Scenario: No JavaScript and reduced motion requested
+- **WHEN** JavaScript is disabled and the operating system requests reduced motion
+- **THEN** no CSS animation runs
 
 ### Requirement: Styled first paint
 The page MUST NOT paint unstyled pre-rendered content, neither under the dev server nor in the production build. The main stylesheet, including the self-hosted font faces, SHALL be loaded through a render-blocking `<link rel="stylesheet">` in the document head and MUST NOT be injected by JavaScript. Anything painted before the stylesheet applies SHALL show only the dark page background. Inline SVGs SHALL carry intrinsic `width` and `height` attributes so they keep a small size even if CSS fails to load.

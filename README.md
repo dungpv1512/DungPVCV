@@ -33,7 +33,7 @@ Toàn bộ nội dung nằm ở **một file duy nhất: [`src/data/cv.ts`](src/
 - **Tự tính, không cần sửa tay:** số năm kinh nghiệm, thời gian từng công việc ("2 yrs 9 mos"), số dự án, số công nghệ, năm bản quyền. Trình duyệt tính lại theo ngày hiện tại nên bản build cũ không bị sai số liệu.
 - Các dòng có comment `✎ editorial` là câu chữ viết thêm cho web (tiêu đề section, tagline…), **không có trong PDF**. Bạn xem lại và sửa tuỳ ý.
 - Viết `*chữ*` trong tiêu đề section để tô gradient cho phần đó.
-- Thay CV PDF: chép file mới vào `public/` với cùng tên như `cvFile.href` (hoặc đổi `cvFile.href`).
+- Thay CV PDF: chỉ cần thay file PDF ở thư mục gốc (giữ tên như `cvFile.href`). `npm run dev`, `npm test` và `npm run build` tự chép nó vào `public/` (script [`scripts/sync-cv-pdf.mjs`](scripts/sync-cv-pdf.mjs)). Nhớ cập nhật nội dung tương ứng trong `cv.ts`.
 - Ẩn số điện thoại: xoá trường `phone`. Thêm GitHub/LinkedIn: thêm vào `person.links`.
 - Khi đã có domain: điền `site.url` để bật `canonical`, `og:url`, `og:image` (ảnh preview `public/og-image.png`).
 
@@ -47,9 +47,7 @@ Toàn bộ nội dung nằm ở **một file duy nhất: [`src/data/cv.ts`](src/
 | Số hạt / chất lượng theo thiết bị | [`src/scene/quality.ts`](src/scene/quality.ts) |
 | Bố cục, markup từng section | [`src/render/sections/`](src/render/sections/) |
 
-**Nút "Motion" trên header** dùng để bật/tắt toàn bộ animation (lựa chọn được lưu lại). Mặc định web tôn trọng cài đặt hệ điều hành.
-
-> Lưu ý trên máy này: Windows đang tắt **Settings → Accessibility → Visual effects → Animation effects**, nên Chrome/Edge báo "reduce motion" và web sẽ hiện bản tĩnh kèm nút **"Turn them on"**. Bấm nút đó (hoặc nút Motion), hoặc bật lại Animation effects trong Windows, để xem đầy đủ hiệu ứng.
+**Nút "Motion" trên header** dùng để bật/tắt toàn bộ animation. Mặc định animation **luôn bật** với mọi người, kể cả máy tắt *Animation effects* trong Windows. Khách muốn ít chuyển động thì bấm nút Motion để tắt; lựa chọn được lưu cho lần sau (`localStorage`, khoá `cv:motion`).
 
 ## Deploy
 

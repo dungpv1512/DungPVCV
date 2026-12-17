@@ -3,10 +3,9 @@
 ## Purpose
 Define the motion and interaction layer that makes the page feel alive (boot overlay, hero text effects, kicker decode, counters, code typing, skill sphere, project filter, card tilt and spotlight, reveals, timeline progress) and how all of it behaves when motion is reduced or switched with the Motion toggle.
 Implemented in `src/ui/*` and `src/styles/effects.css`.
-
 ## Requirements
 ### Requirement: Boot sequence
-On the first visit of a browser session, the site SHALL show a terminal-styled `dotnet run` boot overlay whose output lines include counts derived from the data. It SHALL disappear as soon as the 3D scene is ready (minimum about 1 second, maximum 2.5 seconds), can be skipped with a click or any key, MUST disappear by itself through CSS even if JavaScript fails, and MUST NOT be shown again in the same session or when reduced motion is preferred.
+On the first visit of a browser session, the site SHALL show a terminal-styled `dotnet run` boot overlay whose output lines include counts derived from the data. It SHALL disappear as soon as the 3D scene is ready (minimum about 1 second, maximum 2.5 seconds), can be skipped with a click or any key, MUST disappear by itself through CSS even if JavaScript fails, and MUST NOT be shown again in the same session or while the visitor has motion turned off.
 
 #### Scenario: Returning within the session
 - **WHEN** a visitor reloads the page in the same browser tab session
@@ -62,14 +61,14 @@ Content blocks SHALL fade and slide in once when they first enter the viewport; 
 - **THEN** every content block is visible without any reveal animation
 
 ### Requirement: Reduced motion
-When reduced motion is in effect (the system preference `prefers-reduced-motion: reduce` without a stored override, or the visitor turned motion off), every effect in this capability SHALL be disabled or replaced by an immediate state change, except user-driven sphere dragging.
+When the visitor has turned motion off with the Motion toggle, every effect in this capability SHALL be disabled or replaced by an immediate state change, except user-driven sphere dragging. The operating system's `prefers-reduced-motion` setting alone MUST NOT turn these effects off while JavaScript runs.
 
 #### Scenario: Reduced motion visitor
-- **WHEN** a visitor with reduced motion opens the site
+- **WHEN** a visitor who previously turned motion off with the Motion toggle opens the site
 - **THEN** there is no boot overlay, no letter reveal, no typing loop, no count-up, no tilt and no auto-rotation, and all final values and texts are shown immediately
 
 ### Requirement: Motion toggle
-The header SHALL contain a "Motion" toggle button (`aria-pressed` reflects whether animations are on) that switches all non-essential animation, including the particle scene, on or off at runtime without reloading. The choice SHALL be stored in `localStorage` and override the system preference on later visits. When the system requests reduced motion and no choice is stored, the hero SHALL show a short notice with a button that turns animations on.
+The header SHALL contain a "Motion" toggle button (`aria-pressed` reflects whether animations are on) that switches all non-essential animation, including the particle scene, on or off at runtime without reloading. Animations SHALL be on by default for every visitor, including visitors whose operating system requests reduced motion. The visitor's choice SHALL be stored in `localStorage` and restored on later visits.
 
 #### Scenario: Pausing animations
 - **WHEN** a visitor activates the Motion toggle while animations are running
@@ -77,5 +76,5 @@ The header SHALL contain a "Motion" toggle button (`aria-pressed` reflects wheth
 
 #### Scenario: System prefers reduced motion
 - **WHEN** a visitor whose operating system disables animations opens the site for the first time
-- **THEN** the static version is shown with a hero notice, and activating the notice's button turns animations on and replays the particle assembly
+- **THEN** the animated version is shown, the Motion toggle reports `aria-pressed="true"`, and no notice about system settings is displayed
 
