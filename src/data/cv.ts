@@ -57,8 +57,8 @@ export const cv: CvSource = {
   },
 
   summary: {
-    vi: 'Kỹ sư phần mềm với khoảng sáu năm kinh nghiệm phát triển (tính cả thời gian thực tập) trên các ứng dụng doanh nghiệp và chuyển đổi số. Có kinh nghiệm thực tế với C#/.NET, phát triển API và SQL Server, cùng nền tảng DevOps vững. Về frontend, thế mạnh là Angular (11 đến 20), đã làm thực tế với React và Next.js, có thể bắt nhịp nhanh với dự án React. Có kinh nghiệm xây dựng nền tảng ứng dụng tái sử dụng, tự động hóa quy trình, distributed lock bằng Redis cho điều phối triển khai, tối ưu hiệu năng, mentoring và làm dự án từ xa. Định hướng chuyên sâu backend C#/.NET và fullstack.',
-    en: 'Software engineer with approximately six years of development experience, including an internship, across enterprise and digital transformation applications. Hands-on experience with C#/.NET, API development and SQL Server, backed by a strong DevOps background. On the frontend, strongest in Angular (11 to 20), with hands-on React and Next.js experience and quick ramp-up on React projects. Experienced in reusable application foundations, workflow automation, Redis-based distributed locking for deployment orchestration, performance optimization, mentoring and remote project delivery. Focused on C#/.NET backend and fullstack engineering.',
+    vi: 'Kỹ sư phần mềm với 6 năm kinh nghiệm phát triển trên các ứng dụng doanh nghiệp và chuyển đổi số. Có kinh nghiệm thực tế với C#/.NET, phát triển API và SQL Server, cùng nền tảng DevOps vững. Về frontend, thế mạnh là Angular (11 đến 20), đã làm thực tế với React và Next.js, có thể bắt nhịp nhanh với dự án React. Có kinh nghiệm xây dựng nền tảng ứng dụng tái sử dụng, tự động hóa quy trình, distributed lock bằng Redis cho điều phối triển khai, tối ưu hiệu năng, mentoring và làm dự án từ xa. Định hướng chuyên sâu backend C#/.NET và fullstack.',
+    en: 'Software engineer with 6 years of development experience across enterprise and digital transformation applications. Hands-on experience with C#/.NET, API development and SQL Server, backed by a strong DevOps background. On the frontend, strongest in Angular (11 to 20), with hands-on React and Next.js experience and quick ramp-up on React projects. Experienced in reusable application foundations, workflow automation, Redis-based distributed locking for deployment orchestration, performance optimization, mentoring and remote project delivery. Focused on C#/.NET backend and fullstack engineering.',
   },
 
   codeCard: {
@@ -224,6 +224,7 @@ export const cv: CvSource = {
       company: 'iDAS',
       role: { vi: 'Lập trình viên Fullstack & DevOps', en: 'Fullstack Developer & DevOps' },
       start: '2024-04',
+      end: '2026-12',
       bullets: [
         {
           vi: 'Phát triển và bảo trì backend API C#/.NET và giao diện Angular cho eISO, gồm biểu mẫu động cho công việc trong quy trình, lập kế hoạch quy trình, tự động thực thi quy trình và phân quyền động.',

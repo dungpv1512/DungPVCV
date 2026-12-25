@@ -41,8 +41,8 @@ Every translatable text in `src/data/cv.ts` SHALL be written as a `{ vi, en }` p
 Dates, periods and durations SHALL follow the page language: Vietnamese uses `MM/YYYY`, "nay" for an ongoing period and "năm"/"tháng" units; English uses `Mon YYYY`, "Present" and "yr(s)"/"mo(s)". Project and education periods SHALL be stored as structured years or months and formatted at render time.
 
 #### Scenario: Current role period
-- **WHEN** the Experience section of each page is rendered in December 2026
-- **THEN** the Vietnamese page shows "04/2024 – nay" and "2 năm 9 tháng", and the English page shows "Apr 2024 – Present" and "2 yrs 9 mos"
+- **WHEN** both pages are rendered in December 2026
+- **THEN** the Vietnamese page shows the iDAS period "04/2024 – 12/2026" with "2 năm 9 tháng" and the ongoing UCLA project as "12/2025 – nay", and the English page shows "Apr 2024 – Dec 2026", "2 yrs 9 mos" and "Dec 2025 – Present"
 
 ### Requirement: Language-specific metadata
 Each page SHALL have its title, meta description, Open Graph tags (`og:locale` plus `og:locale:alternate`), Twitter tags and JSON-LD written in its own language. When `site.url` is configured, each page SHALL declare its own canonical URL and both pages SHALL list `hreflang` alternates for `vi`, `en` and `x-default` (the Vietnamese page).

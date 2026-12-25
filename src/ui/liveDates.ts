@@ -21,7 +21,8 @@ export function initLiveDates(labels: RuntimeData['labels'], now = new Date()): 
 
   document.querySelectorAll<HTMLElement>('[data-since]').forEach((el) => {
     try {
-      const { years, plus } = yearsSince(el.dataset.since ?? '', now);
+      // data-until: last month of the last role when none is ongoing (years then stop growing).
+      const { years, plus } = yearsSince(el.dataset.since ?? '', now, el.dataset.until || undefined);
       el.dataset.count = String(years);
       el.textContent = String(years);
       const suffix = el.parentElement?.querySelector('[data-since-plus]');
@@ -33,7 +34,7 @@ export function initLiveDates(labels: RuntimeData['labels'], now = new Date()): 
 
   document.querySelectorAll<HTMLElement>('[data-years-since]').forEach((el) => {
     try {
-      el.textContent = String(yearsSince(el.dataset.yearsSince ?? '', now).years);
+      el.textContent = String(yearsSince(el.dataset.yearsSince ?? '', now, el.dataset.yearsUntil || undefined).years);
     } catch {
       /* keep the pre-rendered value */
     }

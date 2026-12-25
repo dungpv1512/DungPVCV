@@ -91,15 +91,31 @@ export function roleMonths(role: { start: YearMonth; end?: YearMonth }, now: Dat
   return monthsInclusive(parseYm(role.start), role.end ? parseYm(role.end) : ymOf(now));
 }
 
-/** Whole years since `start` plus whether there are extra months ("6+"). */
-export function yearsSince(start: YearMonth, now: Date): { years: number; plus: boolean } {
-  const months = monthsInclusive(parseYm(start), ymOf(now));
+/**
+ * Whole years from `start` to `end` (or to `now` when there is no end month), plus whether there
+ * are extra months ("6+").
+ */
+export function yearsSince(start: YearMonth, now: Date, end?: YearMonth): { years: number; plus: boolean } {
+  const months = monthsInclusive(parseYm(start), end ? parseYm(end) : ymOf(now));
   return { years: Math.floor(months / 12), plus: months % 12 > 0 };
 }
 
 export function earliestStart(experience: readonly Experience[]): YearMonth {
   if (experience.length === 0) throw new Error('At least one experience entry is required');
   return experience.reduce((min, e) => (monthIndex(parseYm(e.start)) < monthIndex(parseYm(min)) ? e.start : min), experience[0].start);
+}
+
+/**
+ * Where years of experience stop: `undefined` while a role is ongoing (count to today), otherwise
+ * the latest end month, so the total does not keep growing after the last job.
+ */
+export function latestEnd(experience: readonly Experience[]): YearMonth | undefined {
+  let last: YearMonth | undefined;
+  for (const e of experience) {
+    if (!e.end) return undefined;
+    if (!last || monthIndex(parseYm(e.end)) > monthIndex(parseYm(last))) last = e.end;
+  }
+  return last;
 }
 
 export function currentRole(experience: readonly Experience[]): Experience | undefined {
@@ -133,6 +149,8 @@ export function stackMatches(stack: readonly string[], term: string): boolean {
 
 export interface CvStats {
   since: YearMonth;
+  /** Last month counted (no ongoing role); `undefined` = up to the current month. */
+  until?: YearMonth;
   years: number;
   yearsPlus: boolean;
   projects: number;
@@ -144,9 +162,11 @@ export interface CvStats {
 
 export function computeStats(cv: Cv, now: Date): CvStats {
   const since = earliestStart(cv.experience);
-  const { years, plus } = yearsSince(since, now);
+  const until = latestEnd(cv.experience);
+  const { years, plus } = yearsSince(since, now, until);
   return {
     since,
+    until,
     years,
     yearsPlus: plus,
     projects: countProjects(cv),

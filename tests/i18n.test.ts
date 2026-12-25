@@ -73,11 +73,11 @@ describe('pages', () => {
   });
 
   it('formats dates and durations per language', () => {
-    expect(vi).toContain('04/2024 – nay');
+    expect(vi).toContain('04/2024 – 12/2026');
     expect(vi).toContain('2 năm 9 tháng');
     expect(vi).toContain('12/2025 – nay');
     expect(vi).toContain('2023 – 11/2025');
-    expect(en).toContain('Apr 2024 – Present');
+    expect(en).toContain('Apr 2024 – Dec 2026');
     expect(en).toContain('2 yrs 9 mos');
     expect(en).toContain('Dec 2025 – Present');
     expect(en).toContain('2023 – Nov 2025');

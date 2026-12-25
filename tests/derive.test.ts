@@ -9,6 +9,7 @@ import {
   formatSpan,
   formatYm,
   isPeriodPoint,
+  latestEnd,
   monthsInclusive,
   parseYm,
   roleMonths,
@@ -54,6 +55,18 @@ describe('month helpers', () => {
     expect(yearsSince('2020-10', NOW)).toEqual({ years: 6, plus: true });
     expect(yearsSince('2020-10', new Date(2021, 8, 1))).toEqual({ years: 1, plus: false });
   });
+
+  it('stops counting years at an end month', () => {
+    expect(yearsSince('2020-10', new Date(2030, 0, 1), '2026-12')).toEqual({ years: 6, plus: true });
+    expect(yearsSince('2020-10', NOW, '2026-09')).toEqual({ years: 6, plus: false });
+  });
+
+  it('finds where experience stops: nowhere while a role is ongoing, else the latest end', () => {
+    const job = (start: string, end?: string) => ({ company: 'x', role: 'y', start, end, bullets: [] });
+    expect(latestEnd([job('2024-04'), job('2020-10', '2024-04')])).toBeUndefined();
+    expect(latestEnd([job('2024-04', '2026-12'), job('2020-10', '2024-04')])).toBe('2026-12');
+    expect(latestEnd([job('2020-10', '2024-04'), job('2024-04', '2026-12')])).toBe('2026-12');
+  });
 });
 
 describe('derived CV stats', () => {
@@ -61,6 +74,7 @@ describe('derived CV stats', () => {
     const stats = computeStats(cv, NOW);
     expect(stats).toMatchObject({
       since: '2020-10',
+      until: '2026-12',
       years: 6,
       yearsPlus: true,
       projects: 13,
@@ -69,6 +83,12 @@ describe('derived CV stats', () => {
       roles: 2,
       skillGroups: 5,
     });
+  });
+});
+
+describe('years of experience after the last role', () => {
+  it('stay the same in later years (iDAS ended in 12/2026)', () => {
+    expect(computeStats(cv, new Date(2028, 5, 1))).toMatchObject({ years: 6, yearsPlus: true, until: '2026-12' });
   });
 });
 

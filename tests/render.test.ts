@@ -62,11 +62,21 @@ describe('renderPage', () => {
     }
   });
 
-  it('marks the current role and computes durations', () => {
-    expect(page).toContain('badge--live');
-    expect(page).toContain('Apr 2024 – Present');
+  it('shows the closed iDAS role with its duration and no current-role marks', () => {
+    expect(page).toContain('Apr 2024 – Dec 2026');
     expect(page).toContain('2 yrs 9 mos');
-    expect(page).toContain('data-from="2024-04"');
+    expect(page).toContain('data-from="2024-04" data-to="2026-12"');
+    // No ongoing role: no "Current" badge, no hero current-role line.
+    expect(page).not.toContain('badge--live');
+    expect(page).not.toContain('timeline__item--current');
+    const hero = /<section id="hero"[\s\S]*?<\/section>/.exec(page)?.[0] ?? '';
+    expect(hero).not.toContain('status-dot');
+    expect(hero).not.toContain('iDAS');
+  });
+
+  it('stops the years of experience at the last end month in the browser too', () => {
+    expect(page).toMatch(/data-since="2020-10" data-until="2026-12">6</);
+    expect(page).toMatch(/data-years-since="2020-10" data-years-until="2026-12">6</);
   });
 
   it('never leaks undefined/null and ships parseable runtime data', () => {
@@ -90,7 +100,7 @@ describe('renderHead', () => {
     const data = JSON.parse(json);
     expect(data['@type']).toBe('Person');
     expect(data.name).toBe(cv.person.name);
-    expect(data.worksFor.name).toBe('iDAS');
+    expect(data.worksFor).toBeUndefined(); // no ongoing role
     expect(data.url).toBe('https://vandung.cv/en/');
     expect(data.sameAs).toContain('https://www.linkedin.com/in/dungpv1512');
   });
@@ -117,8 +127,8 @@ describe('Engineer.cs and honors', () => {
       .map((l) => l.text)
       .join('\n');
     expect(text).toContain('"Pham Van Dung"');
-    expect(text).toContain('Company');
-    expect(text).toContain('"iDAS"');
+    expect(text).not.toContain('Company'); // no ongoing role
+    expect(text).not.toContain('"iDAS"');
     expect(text).toMatch(/Years\s+\{ get; \} = 6;/);
     // Stack rows stay balanced (7 items → 4 + 3) and keep every item.
     expect(text).toContain('"C#", ".NET", "SQL Server", "Redis",');
